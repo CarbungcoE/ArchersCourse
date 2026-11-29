@@ -9,7 +9,7 @@ export async function getCourseCatalog(): Promise<Course[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("course_catalog")
-    .select("id, course_code, college_name, course_rev_tot")
+    .select("id, course_code, college_name, course_rev_tot, is_demo")
     .order("course_code");
 
   if (error) {
@@ -21,7 +21,8 @@ export async function getCourseCatalog(): Promise<Course[]> {
       course.id === null ||
       course.course_code === null ||
       course.college_name === null ||
-      course.course_rev_tot === null
+      course.course_rev_tot === null ||
+      course.is_demo === null
     ) {
       throw new Error("The course catalog returned an incomplete course row.");
     }
@@ -31,6 +32,7 @@ export async function getCourseCatalog(): Promise<Course[]> {
       code: course.course_code,
       college: course.college_name,
       reviewCount: course.course_rev_tot,
+      isDemo: course.is_demo,
     };
   });
 }

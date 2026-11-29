@@ -10,5 +10,6 @@ describe("filterCourses", () => {
   it("returns all courses for an empty query and none for an unmatched query", () => {
     expect(filterCourses(mockCourses, "  ")).toEqual(mockCourses);
     expect(filterCourses(mockCourses, "biology")).toEqual([]);
+    expect(mockCourses.every(({ isDemo }) => isDemo)).toBe(true);
   });
 });

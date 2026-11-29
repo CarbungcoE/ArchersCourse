@@ -1,0 +1,38 @@
+import type { Database } from "@/utils/supabase/database.types";
+import type { Review } from "./mock-reviews";
+
+type ReviewCatalogRow = Database["public"]["Views"]["review_catalog"]["Row"];
+
+export function mapReviewCatalogRow(row: ReviewCatalogRow): Review {
+  if (
+    row.id === null ||
+    row.author_name === null ||
+    row.student_id === null ||
+    row.course_name === null ||
+    row.course_type === null ||
+    row.review_title === null ||
+    row.review_body === null ||
+    row.review_date === null ||
+    row.review_tags === null ||
+    row.review_difficulty === null ||
+    row.review_upvotes === null ||
+    row.is_demo === null
+  ) {
+    throw new Error("The review catalog returned an incomplete review row.");
+  }
+
+  return {
+    id: String(row.id),
+    author: row.author_name,
+    studentId: row.student_id,
+    date: row.review_date,
+    course: row.course_name,
+    title: row.review_title,
+    courseType: row.course_type,
+    difficulty: row.review_difficulty,
+    body: row.review_body,
+    upvotes: row.review_upvotes,
+    tags: row.review_tags,
+    isDemo: row.is_demo,
+  };
+}

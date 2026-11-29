@@ -63,8 +63,10 @@ export type Database = {
           course_name: string;
           course_code: string;
           course_desc: string;
+          course_type: string;
           course_avg_difficulty: number;
           course_rev_tot: number;
+          is_demo: boolean;
           created_at: string;
         };
         Insert: {
@@ -73,8 +75,10 @@ export type Database = {
           course_name: string;
           course_code: string;
           course_desc?: string;
+          course_type?: string;
           course_avg_difficulty?: number;
           course_rev_tot?: number;
+          is_demo?: boolean;
           created_at?: string;
         };
         Update: {
@@ -83,8 +87,10 @@ export type Database = {
           course_name?: string;
           course_code?: string;
           course_desc?: string;
+          course_type?: string;
           course_avg_difficulty?: number;
           course_rev_tot?: number;
+          is_demo?: boolean;
           created_at?: string;
         };
         Relationships: [
@@ -253,24 +259,25 @@ export type Database = {
           course_desc: string | null;
           course_avg_difficulty: number | null;
           course_rev_tot: number | null;
+          is_demo: boolean | null;
         };
         Relationships: [];
       };
       review_catalog: {
         Row: {
           id: number | null;
-          user_id: string | null;
-          first_name: string | null;
-          last_name: string | null;
+          author_name: string | null;
+          student_id: string | null;
           course_id: number | null;
           course_name: string | null;
-          course_code: string | null;
+          course_type: string | null;
           review_title: string | null;
           review_body: string | null;
           review_date: string | null;
           review_tags: string[] | null;
           review_difficulty: number | null;
           review_upvotes: number | null;
+          is_demo: boolean | null;
         };
         Relationships: [];
       };

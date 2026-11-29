@@ -18,7 +18,8 @@ export function ReviewCard({ review, voted, onVote }: {
   const voteCount = review.upvotes + Number(voted);
 
   return (
-    <article aria-labelledby={titleId} className={styles.review}>
+    <article aria-labelledby={titleId} className={styles.review}
+      data-demo={review.isDemo ? "true" : undefined}>
       <header className={styles.reviewHeader}>
         <span className={styles.avatar} aria-hidden="true" />
         <div className={styles.byline}>

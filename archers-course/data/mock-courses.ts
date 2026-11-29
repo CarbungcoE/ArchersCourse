@@ -3,6 +3,7 @@ export type Course = {
   code: string;
   college: string;
   reviewCount: number;
+  isDemo: boolean;
 };
 
 export const mockCourses: readonly Course[] = [
@@ -11,12 +12,14 @@ export const mockCourses: readonly Course[] = [
     code: "CCICOMP",
     college: "College of Computer Studies",
     reviewCount: 10,
+    isDemo: true,
   },
   {
     id: "ccdsalg",
     code: "CCDSALG",
     college: "College of Computer Studies",
     reviewCount: 12,
+    isDemo: true,
   },
 ];
 
