@@ -86,6 +86,7 @@ join public.courses on courses.id = reviews.course_id
 left join public.review_votes on review_votes.review_id = reviews.id
 group by reviews.id, user_profiles.id, courses.id;
 
+revoke all on public.review_catalog from anon, authenticated;
 grant select on public.review_catalog to authenticated;
 
 create or replace function public.protect_demo_review_metadata()
