@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { filterCourses, type Course } from "@/data/mock-courses";
+import { DemoBadge } from "../components/demo-badge";
 import { HomeIcon } from "../home/home-controls";
 import { useHomeSearch } from "../home/home-feed";
 import styles from "./courses.module.css";
@@ -19,9 +20,12 @@ export default function CoursesList({ courses: allCourses }: { courses: readonly
             <li key={course.id}>
               <Link href="/courses/new-review" className={styles.courseCard}
                 data-demo={course.isDemo ? "true" : undefined}
-                aria-label={`Write a review for ${course.code}`}>
+                aria-label={`Write a review for ${course.code}${course.isDemo ? ", Demo" : ""}`}>
                 <span className={styles.courseDetails}>
-                  <span className={styles.courseCode}>{course.code}</span>
+                  <span className={styles.courseTitle}>
+                    <span className={styles.courseCode}>{course.code}</span>
+                    {course.isDemo && <DemoBadge />}
+                  </span>
                   <span className={styles.college}>
                     <HomeIcon name="book" />
                     {course.college}

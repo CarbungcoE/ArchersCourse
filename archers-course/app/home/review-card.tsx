@@ -1,4 +1,5 @@
 import type { Review } from "@/data/mock-reviews";
+import { DemoBadge } from "../components/demo-badge";
 import { HomeIcon, HomePopover } from "./home-controls";
 import styles from "./home.module.css";
 
@@ -35,6 +36,7 @@ export function ReviewCard({ review, voted, onVote }: {
 
       <h2 id={titleId} className={styles.reviewHeading}>
         <span className={styles.courseName}>{review.course}</span>
+        {review.isDemo && <DemoBadge />}
         <span className={styles.reviewTitle}>{review.title}</span>
       </h2>
 

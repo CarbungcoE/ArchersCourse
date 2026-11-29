@@ -40,6 +40,14 @@
   gap: 0.375rem;
 }
 
+.courseTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
 .courseCode {
   font-size: var(--text-h4);
   font-weight: var(--weight-semibold);
