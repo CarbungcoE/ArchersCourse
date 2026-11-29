@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { HomeButton, HomeIcon, HomePopover, type HomeIconName } from "./home-controls";
 import type { AccountPresentation } from "./account-presentation";
-import type { HomePage, HomeRole } from "./home-role";
+import type { HomePage, HomeRoleState } from "./home-role";
 import styles from "./home.module.css";
 
 const navigation: readonly { label: string; icon: HomeIconName; href: string; page: HomePage }[] = [
@@ -11,7 +11,7 @@ const navigation: readonly { label: string; icon: HomeIconName; href: string; pa
 ];
 
 export function HomeSidebar({ role, onNavigate, activePage, account, onSignOut, signOutError }: {
-  role: HomeRole;
+  role: HomeRoleState;
   onNavigate?: () => void;
   activePage: HomePage;
   account: AccountPresentation | null;
@@ -41,7 +41,11 @@ export function HomeSidebar({ role, onNavigate, activePage, account, onSignOut, 
               <span>{label}</span>
             </Link>
           ))}
-          {role === "admin" && <HomeButton icon="list" aria-disabled="true">Admin Management</HomeButton>}
+          {role === "admin" ? (
+            <HomeButton icon="list" aria-disabled="true">Admin Management</HomeButton>
+          ) : role === "loading" ? (
+            <span className={styles.adminRolePlaceholder} aria-hidden="true" />
+          ) : null}
         </nav>
       </div>
       <div className={styles.profile}>

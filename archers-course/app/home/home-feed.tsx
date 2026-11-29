@@ -7,7 +7,7 @@ import { basePath } from "@/utils/deployment";
 import { filterReviews, toggleReviewVote } from "./feed-state";
 import { HomeIcon } from "./home-controls";
 import type { AccountPresentation } from "./account-presentation";
-import type { HomePage, HomeRole } from "./home-role";
+import type { HomePage, HomeRoleState } from "./home-role";
 import { HomeSidebar } from "./home-sidebar";
 import styles from "./home.module.css";
 import { ReviewCard } from "./review-card";
@@ -30,7 +30,7 @@ export default function HomeFeed({
   children,
 }: {
   reviews: readonly Review[];
-  role: HomeRole;
+  role: HomeRoleState;
   activePage?: HomePage;
   account: AccountPresentation | null;
   signOut: () => void;

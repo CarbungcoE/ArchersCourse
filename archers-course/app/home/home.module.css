@@ -128,6 +128,7 @@
 
 .action[aria-disabled="true"] { cursor: default; }
 .action svg { flex: none; inline-size: 1.375rem; block-size: 1.375rem; }
+.adminRolePlaceholder { display: block; min-block-size: 3rem; }
 
 .ghost { background: var(--ghost); }
 .ghost:hover { background: var(--tags); color: var(--accent); }
