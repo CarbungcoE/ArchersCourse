@@ -4,7 +4,7 @@ import { mockReviews } from "../data/mock-reviews";
 
 describe("home feed", () => {
   it("matches course names and tags without regard to case or surrounding spaces", () => {
-    expect(filterReviews(mockReviews, "  DATABASE SYSTEMS  ").map(({ id }) => id)).toEqual(["database-systems"]);
+    expect(filterReviews(mockReviews, "  INTRODUCTION TO DATABASE SQL  ").map(({ id }) => id)).toEqual(["database-systems"]);
     expect(filterReviews(mockReviews, "#groupProject").map(({ id }) => id))
       .toEqual(["database-systems", "software-engineering"]);
     expect(filterReviews(mockReviews, "")).toBe(mockReviews);
@@ -12,10 +12,10 @@ describe("home feed", () => {
 
   it("adds and removes a single vote without changing the previous state", () => {
     const original = new Set(["database-systems"]);
-    const voted = toggleReviewVote(original, "data-structures");
+    const voted = toggleReviewVote(original, "software-engineering");
 
-    expect([...voted]).toEqual(["database-systems", "data-structures"]);
-    expect([...toggleReviewVote(voted, "data-structures")]).toEqual(["database-systems"]);
+    expect([...voted]).toEqual(["database-systems", "software-engineering"]);
+    expect([...toggleReviewVote(voted, "software-engineering")]).toEqual(["database-systems"]);
     expect([...original]).toEqual(["database-systems"]);
   });
 });

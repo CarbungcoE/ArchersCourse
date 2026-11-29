@@ -20,3 +20,28 @@ export async function getReviewCatalog(): Promise<readonly Review[]> {
 
   return data.map(mapReviewCatalogRow);
 }
+
+export async function getReviewsForCourse(courseId: string): Promise<readonly Review[]> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return mockReviews.filter((review) => review.courseId === courseId);
+  }
+
+  const numericCourseId = Number(courseId);
+  if (!Number.isSafeInteger(numericCourseId) || numericCourseId < 1) {
+    throw new Error(`Cannot load reviews for invalid course id ${courseId}.`);
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("review_catalog")
+    .select("id, author_name, student_id, course_id, course_name, course_type, review_title, review_body, review_date, review_tags, review_difficulty, review_upvotes, is_demo")
+    .eq("course_id", numericCourseId)
+    .order("review_date", { ascending: false })
+    .order("id", { ascending: false });
+
+  if (error) {
+    throw new Error(`Failed to load reviews for course ${courseId}: ${error.message}`);
+  }
+
+  return data.map(mapReviewCatalogRow);
+}

@@ -6,6 +6,7 @@ import type { Review } from "@/data/mock-reviews";
 import { basePath } from "@/utils/deployment";
 import { filterReviews, toggleReviewVote } from "./feed-state";
 import { HomeIcon } from "./home-controls";
+import type { AccountPresentation } from "./account-presentation";
 import type { HomePage, HomeRole } from "./home-role";
 import { HomeSidebar } from "./home-sidebar";
 import styles from "./home.module.css";
@@ -19,10 +20,21 @@ export function useHomeSearch() {
   return search;
 }
 
-export default function HomeFeed({ reviews, role, activePage = "home", children }: {
+export default function HomeFeed({
+  reviews,
+  role,
+  activePage = "home",
+  account,
+  signOut,
+  signOutError,
+  children,
+}: {
   reviews: readonly Review[];
   role: HomeRole;
   activePage?: HomePage;
+  account: AccountPresentation | null;
+  signOut: () => void;
+  signOutError: string | null;
   children?: ReactNode;
 }) {
   const [search, setSearch] = useState("");
@@ -60,7 +72,10 @@ export default function HomeFeed({ reviews, role, activePage = "home", children 
           </div>
         </header>
 
-        <aside className={styles.desktopSidebar}><HomeSidebar role={role} activePage={activePage} /></aside>
+        <aside className={styles.desktopSidebar}>
+          <HomeSidebar role={role} activePage={activePage} account={account}
+            onSignOut={signOut} signOutError={signOutError} />
+        </aside>
 
         <main className={styles.feed}>
           {children ?? (
@@ -88,7 +103,8 @@ export default function HomeFeed({ reviews, role, activePage = "home", children 
             <button type="button" className={`${styles.iconButton} ${styles.drawerClose}`} aria-label="Close navigation" onClick={closeDrawer}>
               <HomeIcon name="close" />
             </button>
-            <HomeSidebar role={role} activePage={activePage} onNavigate={closeDrawer} />
+            <HomeSidebar role={role} activePage={activePage} onNavigate={closeDrawer}
+              account={account} onSignOut={signOut} signOutError={signOutError} />
           </div>
         </dialog>
       </div>

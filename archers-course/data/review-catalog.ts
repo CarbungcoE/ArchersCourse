@@ -6,6 +6,7 @@ type ReviewCatalogRow = Database["public"]["Views"]["review_catalog"]["Row"];
 export function mapReviewCatalogRow(row: ReviewCatalogRow): Review {
   if (
     row.id === null ||
+    row.course_id === null ||
     row.author_name === null ||
     row.student_id === null ||
     row.course_name === null ||
@@ -23,6 +24,7 @@ export function mapReviewCatalogRow(row: ReviewCatalogRow): Review {
 
   return {
     id: String(row.id),
+    courseId: String(row.course_id),
     author: row.author_name,
     studentId: row.student_id,
     date: row.review_date,

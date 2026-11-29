@@ -18,9 +18,9 @@ export default function CoursesList({ courses: allCourses }: { courses: readonly
         <ol className={styles.courseList}>
           {courses.map((course) => (
             <li key={course.id}>
-              <Link href="/courses/new-review" className={styles.courseCard}
+              <Link href={`/courses/${encodeURIComponent(course.id)}`} className={styles.courseCard}
                 data-demo={course.isDemo ? "true" : undefined}
-                aria-label={`Write a review for ${course.code}${course.isDemo ? ", Demo" : ""}`}>
+                aria-label={`View reviews for ${course.code}${course.isDemo ? ", Demo" : ""}`}>
                 <span className={styles.courseDetails}>
                   <span className={styles.courseTitle}>
                     <span className={styles.courseCode}>{course.code}</span>

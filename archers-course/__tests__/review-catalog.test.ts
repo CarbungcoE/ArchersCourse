@@ -23,6 +23,7 @@ describe("review catalog mapping", () => {
 
     expect(mapReviewCatalogRow(row)).toEqual({
       id: "21",
+      courseId: "3",
       author: "LAST NAME, Firstname M.I",
       studentId: "ID 12X",
       date: "2026-01-01",
@@ -37,8 +38,12 @@ describe("review catalog mapping", () => {
     });
   });
 
-  it("keeps local fallback fixtures explicitly marked as demo data", () => {
-    expect(mockReviews).toHaveLength(6);
+  it("keeps only the selected local demo review records and their displayed authors", () => {
+    expect(mockReviews).toHaveLength(2);
     expect(mockReviews.every(({ isDemo }) => isDemo)).toBe(true);
+    expect(mockReviews.map(({ courseId, author, studentId }) => ({ courseId, author, studentId }))).toEqual([
+      { courseId: "CCINFOM", author: "DELA CRUZ, Mika A.", studentId: "ID 124" },
+      { courseId: "CSSWENG", author: "VILLANUEVA, Joaquin Sebastian M.", studentId: "ID 124" },
+    ]);
   });
 });

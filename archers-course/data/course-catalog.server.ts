@@ -1,5 +1,7 @@
 import { mockCourses, type Course } from "@/data/mock-courses";
+import { mockReviews } from "@/data/mock-reviews";
 import { createClient } from "@/utils/supabase/server";
+import { mapCourseCatalogRow } from "./course-catalog";
 
 export async function getCourseCatalog(): Promise<Course[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
@@ -9,30 +11,46 @@ export async function getCourseCatalog(): Promise<Course[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("course_catalog")
-    .select("id, course_code, college_name, course_rev_tot, is_demo")
+    .select("id, course_name, course_code, college_name, course_desc, course_rev_tot, is_demo")
     .order("course_code");
 
   if (error) {
     throw new Error(`Failed to load the course catalog: ${error.message}`);
   }
 
-  return data.map((course) => {
-    if (
-      course.id === null ||
-      course.course_code === null ||
-      course.college_name === null ||
-      course.course_rev_tot === null ||
-      course.is_demo === null
-    ) {
-      throw new Error("The course catalog returned an incomplete course row.");
-    }
+  return data.map(mapCourseCatalogRow);
+}
+
+export async function getCourseByIdentifier(identifier: string): Promise<Course | null> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    const listedCourse = mockCourses.find(({ id, code }) => id === identifier || code === identifier);
+    if (listedCourse) return { ...listedCourse, name: listedCourse.name ?? listedCourse.code };
+
+    const reviews = mockReviews.filter(({ courseId }) => courseId === identifier);
+    const firstReview = reviews[0];
+    if (!firstReview) return null;
 
     return {
-      id: String(course.id),
-      code: course.course_code,
-      college: course.college_name,
-      reviewCount: course.course_rev_tot,
-      isDemo: course.is_demo,
+      id: identifier,
+      name: firstReview.course,
+      code: identifier,
+      college: "College of Computer Studies",
+      reviewCount: reviews.length,
+      isDemo: reviews.every(({ isDemo }) => isDemo),
     };
-  });
+  }
+
+  const supabase = await createClient();
+  const courseQuery = supabase
+    .from("course_catalog")
+    .select("id, course_name, course_code, college_name, course_desc, course_rev_tot, is_demo");
+  const result = /^[1-9]\d*$/.test(identifier)
+    ? await courseQuery.eq("id", Number(identifier)).maybeSingle()
+    : await courseQuery.eq("course_code", identifier).maybeSingle();
+
+  if (result.error) {
+    throw new Error(`Failed to load course ${identifier}: ${result.error.message}`);
+  }
+
+  return result.data ? mapCourseCatalogRow(result.data) : null;
 }
