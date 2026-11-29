@@ -5,7 +5,6 @@ import { isPagesBuild } from "@/utils/deployment";
 import HomeAccount from "./home-account";
 
 export const metadata: Metadata = { title: "Home | ArchersCourse" };
-export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const allowAnonymousPreview = isPagesBuild && process.env.NODE_ENV === "development";

@@ -4,7 +4,6 @@ import CoursePageAccount from "./course-page-account";
 import CoursesList from "./courses-list";
 
 export const metadata: Metadata = { title: "Courses | ArchersCourse" };
-export const dynamic = "force-dynamic";
 
 export default async function CoursesPage() {
   const courses = await getCourseCatalog();
