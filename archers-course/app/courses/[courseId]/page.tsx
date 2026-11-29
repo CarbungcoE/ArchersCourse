@@ -5,11 +5,16 @@ import { getCourseByIdentifier } from "@/data/course-catalog.server";
 import { getReviewsForCourse } from "@/data/reviews.server";
 import { DemoBadge } from "@/app/components/demo-badge";
 import { ReviewCard } from "@/app/home/review-card";
+import { mockCourses } from "@/data/mock-courses";
+import { isPagesBuild } from "@/utils/deployment";
 import CoursePageAccount from "../course-page-account";
 import styles from "../courses.module.css";
 
 export const metadata: Metadata = { title: "Course reviews | ArchersCourse" };
-export const dynamic = "force-dynamic";
+
+export function generateStaticParams() {
+  return isPagesBuild ? mockCourses.map(({ id }) => ({ courseId: id })) : [];
+}
 
 export default async function CourseDetailPage({ params }: PageProps<"/courses/[courseId]">) {
   const { courseId } = await params;

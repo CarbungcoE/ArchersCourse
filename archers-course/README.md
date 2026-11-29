@@ -27,6 +27,8 @@ Authenticated users can read courses and colleges and submit their own reviews a
 
 When both public Supabase environment variables are configured, the courses page reads `course_catalog` from Supabase and course detail pages load their reviews from `review_catalog`. Without them, the selected mock course and review data remain available for local previews. The account menu displays the verified Supabase user's name or email and offers sign-out.
 
+Review cards open individual review pages from both the home feed and course detail pages; course links and review actions remain separate controls. The signup email validator accepts case-insensitive `@dlsu.edu.ph` addresses and the exact exception `earlcarbungco@gmail.com`. The migration creates `public.hook_restrict_signup_by_email(jsonb)` with execution limited to `supabase_auth_admin`; the database policy is **not active until configured**. To enable enforcement, open Supabase Dashboard → Authentication → Hooks, add a **Before User Created** hook, choose the Postgres function `public.hook_restrict_signup_by_email`, and save it. Until that hook is enabled, client-side validation is only a usability check and can be bypassed.
+
 Run the development server on port 3001:
 
 ```bash

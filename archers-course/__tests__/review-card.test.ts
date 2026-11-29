@@ -12,6 +12,24 @@ describe("ReviewCard course navigation", () => {
     const markup = renderToStaticMarkup(createElement(ReviewCard, { review, voted: false }));
 
     expect(markup).toContain(`href="/courses/${review.courseId}"`);
+    expect(markup).toContain(`href="/reviews/${review.id}"`);
+    expect(markup).toContain(`aria-label="Read full review: ${review.title}"`);
     expect(markup).toContain('aria-label="Demo">Demo</span>');
+    const anchorContents = [...markup.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map((match) => match[1]);
+    expect(anchorContents.some((content) => content?.includes("<button"))).toBe(false);
+  });
+
+  it("does not link the current review title back to itself on its detail page", () => {
+    const review = mockReviews[0];
+    if (!review) throw new Error("Expected a retained demo review.");
+
+    const markup = renderToStaticMarkup(createElement(ReviewCard, {
+      review,
+      voted: false,
+      linkToReview: false,
+    }));
+
+    expect(markup).not.toContain(`href="/reviews/${review.id}"`);
+    expect(markup).toContain(review.title);
   });
 });
