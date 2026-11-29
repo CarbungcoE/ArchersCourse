@@ -48,6 +48,20 @@ color: var(--foreground);
 font-family: var(--font-inter), Arial, Helvetica, sans-serif;
 }
 
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--tags);
+  color: var(--secondary);
+  font-size: var(--text-tag);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
 /* Desktop-only layout, scaled using the available width and height.
  Layout remains in normal flow: no transforms, clipped content, or hidden scrolling. */
 .login-shell {

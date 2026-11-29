@@ -1,4 +1,8 @@
+"use client";
+
+import Link from "next/link";
 import type { Review } from "@/data/mock-reviews";
+import { DemoBadge } from "../components/demo-badge";
 import { HomeIcon, HomePopover } from "./home-controls";
 import styles from "./home.module.css";
 
@@ -12,13 +16,14 @@ const formatDate = new Intl.DateTimeFormat("en-US", {
 export function ReviewCard({ review, voted, onVote }: {
   review: Review;
   voted: boolean;
-  onVote: () => void;
+  onVote?: () => void;
 }) {
   const titleId = `review-${review.id}`;
   const voteCount = review.upvotes + Number(voted);
 
   return (
-    <article aria-labelledby={titleId} className={styles.review}>
+    <article aria-labelledby={titleId} className={styles.review}
+      data-demo={review.isDemo ? "true" : undefined}>
       <header className={styles.reviewHeader}>
         <span className={styles.avatar} aria-hidden="true" />
         <div className={styles.byline}>
@@ -33,7 +38,10 @@ export function ReviewCard({ review, voted, onVote }: {
       </header>
 
       <h2 id={titleId} className={styles.reviewHeading}>
-        <span className={styles.courseName}>{review.course}</span>
+        <Link href={`/courses/${encodeURIComponent(review.courseId)}`} className={`${styles.courseName} ${styles.courseLink}`}>
+          {review.course}
+        </Link>
+        {review.isDemo && <DemoBadge />}
         <span className={styles.reviewTitle}>{review.title}</span>
       </h2>
 
@@ -45,11 +53,13 @@ export function ReviewCard({ review, voted, onVote }: {
       <p className={styles.reviewBody}>{review.body}</p>
 
       <footer className={styles.reviewFooter}>
-        <button type="button" className={styles.vote} aria-label={`Upvote ${review.title}, ${voteCount} ${voteCount === 1 ? "vote" : "votes"}`}
-          aria-pressed={voted} onClick={onVote}>
-          <HomeIcon name="arrowUp" />
-          <span>{voteCount} upvotes</span>
-        </button>
+        {onVote && (
+          <button type="button" className={styles.vote} aria-label={`Upvote ${review.title}, ${voteCount} ${voteCount === 1 ? "vote" : "votes"}`}
+            aria-pressed={voted} onClick={onVote}>
+            <HomeIcon name="arrowUp" />
+            <span>{voteCount} upvotes</span>
+          </button>
+        )}
         <div className={styles.tags}>
           <span>tags</span>
           <ul aria-label="Tags">{review.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>

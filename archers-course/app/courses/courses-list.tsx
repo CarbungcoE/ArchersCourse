@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { filterCourses, mockCourses } from "@/data/mock-courses";
+import { filterCourses, type Course } from "@/data/mock-courses";
+import { DemoBadge } from "../components/demo-badge";
 import { HomeIcon } from "../home/home-controls";
 import { useHomeSearch } from "../home/home-feed";
 import styles from "./courses.module.css";
 
-export default function CoursesList() {
+export default function CoursesList({ courses: allCourses }: { courses: readonly Course[] }) {
   const { query } = useHomeSearch();
-  const courses = filterCourses(mockCourses, query);
+  const courses = filterCourses(allCourses, query);
 
   return (
     <section className={styles.coursesContent} aria-labelledby="courses-heading">
@@ -17,10 +18,14 @@ export default function CoursesList() {
         <ol className={styles.courseList}>
           {courses.map((course) => (
             <li key={course.id}>
-              <Link href="/courses/new-review" className={styles.courseCard}
-                aria-label={`Write a review for ${course.code}`}>
+              <Link href={`/courses/${encodeURIComponent(course.id)}`} className={styles.courseCard}
+                data-demo={course.isDemo ? "true" : undefined}
+                aria-label={`View reviews for ${course.code}${course.isDemo ? ", Demo" : ""}`}>
                 <span className={styles.courseDetails}>
-                  <span className={styles.courseCode}>{course.code}</span>
+                  <span className={styles.courseTitle}>
+                    <span className={styles.courseCode}>{course.code}</span>
+                    {course.isDemo && <DemoBadge />}
+                  </span>
                   <span className={styles.college}>
                     <HomeIcon name="book" />
                     {course.college}
