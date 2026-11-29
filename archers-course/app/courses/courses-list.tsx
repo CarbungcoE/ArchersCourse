@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { filterCourses, mockCourses } from "@/data/mock-courses";
+import { filterCourses, type Course } from "@/data/mock-courses";
 import { HomeIcon } from "../home/home-controls";
 import { useHomeSearch } from "../home/home-feed";
 import styles from "./courses.module.css";
 
-export default function CoursesList() {
+export default function CoursesList({ courses: allCourses }: { courses: readonly Course[] }) {
   const { query } = useHomeSearch();
-  const courses = filterCourses(mockCourses, query);
+  const courses = filterCourses(allCourses, query);
 
   return (
     <section className={styles.coursesContent} aria-labelledby="courses-heading">

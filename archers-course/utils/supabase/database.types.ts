@@ -1,0 +1,286 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      colleges: {
+        Row: { id: number; college_name: string };
+        Insert: { id?: number; college_name: string };
+        Update: { id?: number; college_name?: string };
+        Relationships: [];
+      };
+      user_profiles: {
+        Row: {
+          id: string;
+          first_name: string | null;
+          last_name: string | null;
+          year_level: number | null;
+          degree: string | null;
+          admin_status: boolean;
+          college_id: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          first_name?: string | null;
+          last_name?: string | null;
+          year_level?: number | null;
+          degree?: string | null;
+          admin_status?: boolean;
+          college_id?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          first_name?: string | null;
+          last_name?: string | null;
+          year_level?: number | null;
+          degree?: string | null;
+          admin_status?: boolean;
+          college_id?: number | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_profiles_college_id_fkey";
+            columns: ["college_id"];
+            isOneToOne: false;
+            referencedRelation: "colleges";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      courses: {
+        Row: {
+          id: number;
+          college_id: number;
+          course_name: string;
+          course_code: string;
+          course_desc: string;
+          course_avg_difficulty: number;
+          course_rev_tot: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          college_id: number;
+          course_name: string;
+          course_code: string;
+          course_desc?: string;
+          course_avg_difficulty?: number;
+          course_rev_tot?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          college_id?: number;
+          course_name?: string;
+          course_code?: string;
+          course_desc?: string;
+          course_avg_difficulty?: number;
+          course_rev_tot?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "courses_college_id_fkey";
+            columns: ["college_id"];
+            isOneToOne: false;
+            referencedRelation: "colleges";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      course_requests: {
+        Row: {
+          id: number;
+          user_id: string;
+          college_id: number;
+          approval_status: Database["public"]["Enums"]["course_request_status"];
+          request_date: string;
+          course_name: string;
+          course_code: string;
+          request_proof: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          user_id: string;
+          college_id: number;
+          approval_status?: Database["public"]["Enums"]["course_request_status"];
+          request_date?: string;
+          course_name: string;
+          course_code: string;
+          request_proof: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          user_id?: string;
+          college_id?: number;
+          approval_status?: Database["public"]["Enums"]["course_request_status"];
+          request_date?: string;
+          course_name?: string;
+          course_code?: string;
+          request_proof?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "course_requests_college_id_fkey";
+            columns: ["college_id"];
+            isOneToOne: false;
+            referencedRelation: "colleges";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "course_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "user_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reviews: {
+        Row: {
+          id: number;
+          user_id: string;
+          course_id: number;
+          review_title: string;
+          review_body: string;
+          review_date: string;
+          review_tags: string[];
+          review_difficulty: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          user_id: string;
+          course_id: number;
+          review_title: string;
+          review_body: string;
+          review_date?: string;
+          review_tags?: string[];
+          review_difficulty: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          user_id?: string;
+          course_id?: number;
+          review_title?: string;
+          review_body?: string;
+          review_date?: string;
+          review_tags?: string[];
+          review_difficulty?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reviews_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reviews_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "user_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      course_prerequisites: {
+        Row: { course_id: number; prereq_course_id: number };
+        Insert: { course_id: number; prereq_course_id: number };
+        Update: { course_id?: number; prereq_course_id?: number };
+        Relationships: [
+          {
+            foreignKeyName: "course_prerequisites_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "course_prerequisites_prereq_course_id_fkey";
+            columns: ["prereq_course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      review_votes: {
+        Row: { review_id: number; user_id: string; created_at: string };
+        Insert: { review_id: number; user_id: string; created_at?: string };
+        Update: { review_id?: number; user_id?: string; created_at?: string };
+        Relationships: [
+          {
+            foreignKeyName: "review_votes_review_id_fkey";
+            columns: ["review_id"];
+            isOneToOne: false;
+            referencedRelation: "reviews";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "review_votes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "user_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      course_catalog: {
+        Row: {
+          id: number | null;
+          college_id: number | null;
+          college_name: string | null;
+          course_name: string | null;
+          course_code: string | null;
+          course_desc: string | null;
+          course_avg_difficulty: number | null;
+          course_rev_tot: number | null;
+        };
+        Relationships: [];
+      };
+      review_catalog: {
+        Row: {
+          id: number | null;
+          user_id: string | null;
+          first_name: string | null;
+          last_name: string | null;
+          course_id: number | null;
+          course_name: string | null;
+          course_code: string | null;
+          review_title: string | null;
+          review_body: string | null;
+          review_date: string | null;
+          review_tags: string[] | null;
+          review_difficulty: number | null;
+          review_upvotes: number | null;
+        };
+        Relationships: [];
+      };
+    };
+    Functions: {
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+    };
+    Enums: {
+      course_request_status: "Pending" | "Approved" | "Denied";
+    };
+    CompositeTypes: Record<string, never>;
+  };
+};
