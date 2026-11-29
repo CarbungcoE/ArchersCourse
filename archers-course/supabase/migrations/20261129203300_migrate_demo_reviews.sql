@@ -9,6 +9,9 @@ alter table public.reviews
   add column if not exists demo_display_student_id text,
   add column if not exists demo_upvotes integer not null default 0;
 
+alter table public.reviews
+  alter column review_body type text;
+
 do $$
 begin
   if not exists (
