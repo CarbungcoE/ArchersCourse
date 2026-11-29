@@ -9,6 +9,8 @@ alter table public.reviews
   add column if not exists demo_display_student_id text,
   add column if not exists demo_upvotes integer not null default 0;
 
+drop view if exists public.review_catalog;
+
 alter table public.reviews
   alter column review_body type text;
 
@@ -41,8 +43,6 @@ end;
 $$;
 
 create unique index if not exists reviews_demo_key_idx on public.reviews (demo_key);
-
-drop view if exists public.review_catalog;
 
 create or replace view public.course_catalog
 with (security_invoker = true)
