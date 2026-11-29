@@ -19,11 +19,11 @@ Do not commit `.env.local` or real credentials. In the Supabase authentication s
 
 ## Supabase database
 
-The versioned schema is in `supabase/migrations/`. Apply it to a disposable development project first, after reviewing the SQL; do not apply it directly to the shared project. The migration creates the schema and policies only and does not add sample records. Administrators must provision colleges and courses before they appear in the course catalog.
+The versioned schema and catalog seed are in `supabase/migrations/`. Apply the migrations to a disposable development project first, after reviewing the SQL; do not apply them directly to the shared project. The seed adds the College of Computer Studies and the two existing catalog entries (`CCICOMP` and `CCDSALG`), with each course code used as its name until official names are provided. It is idempotent and does not seed review data or mock review counts. Course review counts and average difficulty remain zero until actual reviews exist.
 
 `user_profiles.id` is the UUID from `auth.users`, rather than a separate integer user ID. A database trigger creates each profile with `admin_status = false`; clients cannot grant themselves admin status. Admin authorization is based on the trusted `app_metadata.role = "admin"` claim, which must be assigned by a trusted administrator and cannot be set through user-editable metadata. Keep the profile flag synchronized when provisioning an administrator. Course requests include `college_id` so administrators can list requests by college. Review upvotes are derived from one-vote-per-user records, and course review totals and average difficulty are maintained from reviews.
 
-Authenticated users can read courses and colleges and submit their own reviews and pending course requests. Users can read their own profile and requests; review authors' names are exposed through the restricted `review_catalog` view, while profile details and request data remain private. No anonymous database access or sample data is enabled.
+Authenticated users can read courses and colleges and submit their own reviews and pending course requests. Users can read their own profile and requests; review authors' names are exposed through the restricted `review_catalog` view, while profile details and request data remain private. No anonymous database access is enabled. The six mock review cards remain in the UI for now; they are not seeded into Supabase.
 
 When both public Supabase environment variables are configured, the courses page reads `course_catalog` from Supabase. Without them, the existing mock course list remains available for local previews.
 
