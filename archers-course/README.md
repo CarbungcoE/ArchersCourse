@@ -72,3 +72,19 @@ users do not need to register or sign in again. Apply this migration to the Supa
 project before expecting existing profile rows to contain full names. New reviews use
 `full_name` in the catalog, with `Account` as the fallback. Profile edits do not update
 Google's Auth metadata; the account menu continues to display the verified OAuth name.
+### Real review submission
+
+Apply `supabase/migrations/20261130170000_enable_review_submission.sql` after the
+previous migrations before enabling review submission in the shared Supabase project.
+It enforces one real review per user/course and a 5,000-character body limit. If
+existing real duplicates are found, the transaction fails without deleting data;
+resolve those records explicitly and rerun it. Seeded demo reviews remain separate.
+
+The create-review form verifies the authenticated user, checks the selected course's
+college, and inserts only that user's review. Reviews publish immediately. Tags are
+optional and comma-separated; duplicate tags are removed and missing # prefixes are
+added. A successful save navigates to `/home/`, where the browser loads the latest
+`review_catalog` rows from Supabase in both server and GitHub Pages deployments.
+Submission errors preserve the form, including a clear message for duplicate reviews.
+Manual smoke check: complete a profile, submit a review, confirm it appears on home,
+then attempt a second review of the same course and confirm it is rejected.

@@ -4,13 +4,13 @@ import Image from "next/image";
 import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
 import type { Review } from "@/data/mock-reviews";
 import { basePath } from "@/utils/deployment";
-import { filterReviews, toggleReviewVote } from "./feed-state";
+import HomeReviews from "./home-reviews";
 import { HomeIcon } from "./home-controls";
 import type { AccountPresentation } from "./account-presentation";
 import type { HomePage, HomeRoleState } from "./home-role";
 import { HomeSidebar } from "./home-sidebar";
 import styles from "./home.module.css";
-import { ReviewCard } from "./review-card";
+
 
 const HomeSearchContext = createContext<{ query: string; setQuery: (query: string) => void } | null>(null);
 
@@ -38,11 +38,11 @@ export default function HomeFeed({
   children?: ReactNode;
 }) {
   const [search, setSearch] = useState("");
-  const [votedReviews, setVotedReviews] = useState<ReadonlySet<string>>(() => new Set());
+
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerId = useId();
-  const visibleReviews = filterReviews(reviews, search);
+
 
   function openDrawer() {
     drawer.current?.showModal();
@@ -78,21 +78,7 @@ export default function HomeFeed({
         </aside>
 
         <main className={styles.feed}>
-          {children ?? (
-            <>
-              <h1 className="sr-only">Home</h1>
-              {visibleReviews.length ? (
-                <ol aria-label="Course reviews" className={styles.reviewList}>
-                  {visibleReviews.map((review) => (
-                    <li key={review.id}>
-                      <ReviewCard review={review} voted={votedReviews.has(review.id)}
-                        onVote={() => setVotedReviews((current) => toggleReviewVote(current, review.id))} />
-                    </li>
-                  ))}
-                </ol>
-              ) : <p role="status" className={styles.empty}>No reviews match your search.</p>}
-            </>
-          )}
+          {children ?? (account ? <HomeReviews initialReviews={reviews} /> : <p role="status" className={styles.empty}>Checking your session…</p>)}
         </main>
 
         <dialog id={drawerId} ref={drawer} aria-label="Navigation" className={styles.drawer}

@@ -6,7 +6,7 @@ import { HomeIcon } from "../../home/home-controls";
 
 const ratings = Array.from({ length: 10 }, (_, index) => index + 1);
 
-export default function DifficultySelect() {
+export default function DifficultySelect({ disabled = false }: { disabled?: boolean }) {
   const [value, setValue] = useState(1);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(1);
@@ -43,14 +43,14 @@ export default function DifficultySelect() {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}>
         <input type="hidden" name="difficulty" value={value} />
-        <button type="button" role="combobox" aria-labelledby={`${id}-label`}
+        <button type="button" disabled={disabled} role="combobox" aria-labelledby={`${id}-label`}
           aria-expanded={open} aria-controls={`${id}-options`} aria-haspopup="listbox"
           aria-activedescendant={open ? `${id}-option-${active}` : undefined}
           className={styles.difficultyTrigger} onKeyDown={handleKeyDown}
           onClick={() => { setActive(value); setOpen((current) => !current); }}>
           <span>{value}</span><HomeIcon name="chevron" className={styles.difficultyChevron} />
         </button>
-        {open && (
+        {open && !disabled && (
           <ul id={`${id}-options`} ref={options} role="listbox" aria-labelledby={`${id}-label`}
             className={styles.difficultyOptions}>
             {ratings.map((rating) => (
