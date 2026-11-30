@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { dlsuEmailDomain, domainAuthError } from "@/data/signup-email-policy";
 import { createClient } from "@/utils/supabase/client";
 import { basePath, isPagesBuild } from "@/utils/deployment";
 import Image from "next/image";
@@ -10,11 +11,13 @@ export default function SignInCard() {
   const callbackError = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("auth_error")) {
+    const authError = new URLSearchParams(window.location.search).get("auth_error");
+    if (authError !== null) {
       if (callbackError.current) {
         callbackError.current.hidden = false;
-        callbackError.current.textContent =
-          "Sign-in could not be completed. If creating an account, use an allowed email and choose that same account with Google.";
+        callbackError.current.textContent = authError === domainAuthError
+          ? `Only @${dlsuEmailDomain} Google accounts can sign in. Please use your DLSU account.`
+          : `Sign-in could not be completed. If creating an account, use your @${dlsuEmailDomain} email and choose that same account with Google.`;
       }
       window.history.replaceState(null, "", window.location.pathname);
     }
@@ -36,6 +39,8 @@ export default function SignInCard() {
         redirectTo: `${window.location.origin}${basePath}${callbackPath}`,
         queryParams: {
           prompt: "select_account",
+          // Hints Google to offer only DLSU accounts; enforcement happens server-side.
+          hd: dlsuEmailDomain,
         },
       },
     });
@@ -53,7 +58,7 @@ export default function SignInCard() {
         Welcome to ArchersCourse
       </h2>
       <p className="mt-[1.125rem] text-base leading-[1.21] text-muted">
-        Use your DLSU Google account. The approved test account can also sign in.
+        Use your DLSU Google account (@dlsu.edu.ph) to sign in.
       </p>
       {signInError && <p role="alert" className="mt-2 text-left text-sm text-red-700">{signInError}</p>}
       <p ref={callbackError} role="alert" hidden className="mt-2 text-left text-sm text-red-700" />

@@ -17,7 +17,12 @@ describe("signup email policy", () => {
     "student@notdlsu.edu.ph",
     "student@dlsu.edu.ph.attacker.test",
     "missing-domain",
+    "",
   ])("rejects %s", (email) => {
+    expect(isAllowedSignupEmail(email)).toBe(false);
+  });
+
+  it.each([null, undefined])("rejects a missing email (%s)", (email) => {
     expect(isAllowedSignupEmail(email)).toBe(false);
   });
 });
