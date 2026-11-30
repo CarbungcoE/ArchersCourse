@@ -6,7 +6,6 @@ import { mockCourses } from "@/data/mock-courses";
 import { getReviewsForCourse } from "@/data/reviews.server";
 import { DemoBadge } from "@/app/components/demo-badge";
 import { ReviewCard } from "@/app/home/review-card";
-import { mockCourses } from "@/data/mock-courses";
 import { isPagesBuild } from "@/utils/deployment";
 import CoursePageAccount from "../course-page-account";
 import styles from "../courses.module.css";
