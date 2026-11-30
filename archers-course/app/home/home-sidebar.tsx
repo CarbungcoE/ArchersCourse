@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { HomeButton, HomeIcon, HomePopover, type HomeIconName } from "./home-controls";
+import { HomeIcon, HomePopover, type HomeIconName } from "./home-controls";
 import type { AccountPresentation } from "./account-presentation";
 import type { HomePage, HomeRoleState } from "./home-role";
 import styles from "./home.module.css";
@@ -42,7 +42,11 @@ export function HomeSidebar({ role, onNavigate, activePage, account, onSignOut, 
             </Link>
           ))}
           {role === "admin" ? (
-            <HomeButton icon="list" aria-disabled="true">Admin Management</HomeButton>
+            <Link href="/admin" aria-current={activePage === "admin" ? "page" : undefined}
+              className={`${styles.action} ${activePage === "admin" ? styles.outline : styles.ghost}`} onClick={onNavigate}>
+              <HomeIcon name="list" />
+              <span>Admin Management</span>
+            </Link>
           ) : role === "loading" ? (
             <span className={styles.adminRolePlaceholder} aria-hidden="true" />
           ) : null}

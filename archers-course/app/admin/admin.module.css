@@ -1,0 +1,136 @@
+.page {
+  inline-size: min(100%, 56rem);
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-size: var(--text-h4);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.intro {
+  margin: 0 0 1.5rem;
+  color: var(--secondary);
+  font-size: 0.875rem;
+}
+
+.notice,
+.error {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+
+.notice {
+  color: var(--secondary);
+}
+
+.error {
+  color: #b91c1c;
+}
+
+.accountList {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accountCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--divider);
+  border-radius: 0.8125rem;
+  background: #fdfdfd;
+}
+
+.accountDetails {
+  display: grid;
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  gap: 0.25rem;
+}
+
+.accountName {
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-semibold);
+}
+
+.self,
+.accountEmail,
+.actionNote {
+  color: var(--muted);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-regular);
+}
+
+.accountEmail {
+  overflow-wrap: anywhere;
+}
+
+.adminBadge,
+.userBadge {
+  flex: none;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.6875rem;
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+}
+
+.adminBadge {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+}
+
+.userBadge {
+  background: var(--tags);
+  color: var(--secondary);
+}
+
+.makeButton,
+.removeButton {
+  min-inline-size: 8.5rem;
+  min-block-size: 2.625rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.makeButton {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.makeButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--foreground) 15%, var(--accent));
+}
+
+.removeButton {
+  border-color: var(--divider);
+  background: var(--ghost);
+  color: var(--foreground);
+}
+
+.removeButton:hover:not(:disabled) {
+  border-color: var(--secondary);
+}
+
+.makeButton:disabled,
+.removeButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.makeButton:focus-visible,
+.removeButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

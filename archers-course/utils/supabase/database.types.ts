@@ -284,6 +284,20 @@ export type Database = {
     };
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      list_admin_accounts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          email: string | null;
+          display_name: string | null;
+          is_admin: boolean;
+          created_at: string;
+        }[];
+      };
+      set_account_admin: {
+        Args: { target_user_id: string; make_admin: boolean };
+        Returns: undefined;
+      };
     };
     Enums: {
       course_request_status: "Pending" | "Approved" | "Denied";
