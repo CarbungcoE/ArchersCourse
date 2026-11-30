@@ -113,6 +113,7 @@ export type Database = {
           course_name: string;
           course_code: string;
           request_proof: string;
+          course_info: string;
           created_at: string;
         };
         Insert: {
@@ -124,6 +125,7 @@ export type Database = {
           course_name: string;
           course_code: string;
           request_proof: string;
+          course_info?: string;
           created_at?: string;
         };
         Update: {
@@ -135,6 +137,7 @@ export type Database = {
           course_name?: string;
           course_code?: string;
           request_proof?: string;
+          course_info?: string;
           created_at?: string;
         };
         Relationships: [
@@ -293,6 +296,10 @@ export type Database = {
           is_admin: boolean;
           created_at: string;
         }[];
+      };
+      review_course_request: {
+        Args: { request_id: number; approve: boolean };
+        Returns: undefined;
       };
       set_account_admin: {
         Args: { target_user_id: string; make_admin: boolean };

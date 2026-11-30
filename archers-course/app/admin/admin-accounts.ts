@@ -30,7 +30,8 @@ export function filterAdminAccounts(accounts: readonly AdminAccount[], query: st
 
 /** Turns a Supabase RPC error into a message for the page. */
 export function describeAdminError(error: { code?: string; message: string }): string {
-  if (error.code === "42501" || error.code === "P0002") return error.message;
+  // P0001 is a plain `raise exception` from our own SQL functions, so its message is meant for people.
+  if (error.code === "42501" || error.code === "P0002" || error.code === "P0001") return error.message;
   if (error.code === "PGRST202") {
     return "Admin management isn't set up in the database yet. Apply the admin_management migration.";
   }

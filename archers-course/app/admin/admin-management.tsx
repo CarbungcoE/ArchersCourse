@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { isAllowedSignupEmail } from "@/data/signup-email-policy";
 import { createClient } from "@/utils/supabase/client";
 import { useHomeSearch } from "../home/home-feed";
@@ -14,7 +14,7 @@ type LoadState =
 
 const unavailable = "Admin management is unavailable because Supabase isn't configured for this deployment.";
 
-export default function AdminManagement() {
+export default function AdminManagement({ children }: { children?: ReactNode }) {
   const { query } = useHomeSearch();
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -96,6 +96,9 @@ export default function AdminManagement() {
   return (
     <section className={styles.page} aria-labelledby="admin-heading">
       <h1 id="admin-heading" className={styles.title}>Admin Management</h1>
+      {children}
+
+      <h2 className={styles.sectionTitle}>Accounts</h2>
       <p className={styles.intro}>
         Give DLSU accounts admin access, or remove it. Use the search bar to find someone by name or email.
       </p>
