@@ -6,6 +6,7 @@ import { basePath } from "@/utils/deployment";
 import { createClient } from "@/utils/supabase/client";
 import { getAccountPresentation, type AccountPresentation } from "./account-presentation";
 import HomeFeed from "./home-feed";
+import ProfileCompletion from "./profile-completion";
 import { getHomeRole, type HomePage, type HomeRoleState } from "./home-role";
 
 export default function HomeAccount({
@@ -29,12 +30,14 @@ export default function HomeAccount({
   const [account, setAccount] = useState<AccountPresentation | null>(initialAccount);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const verifiedUserId = useRef(initialUserId);
+  const [profileUserId, setProfileUserId] = useState(initialUserId);
 
   useEffect(() => {
     function handleSignedOut() {
       setAccount(null);
       setRole("user");
       verifiedUserId.current = null;
+      setProfileUserId(null);
       if (!allowAnonymousPreview) window.location.replace(`${basePath}/`);
     }
 
@@ -58,6 +61,7 @@ export default function HomeAccount({
 
       const identityChanged = session.user.id !== verifiedUserId.current;
       if (identityChanged) {
+        setProfileUserId(null);
         setRole("loading");
         setAccount(null);
       }
@@ -70,6 +74,7 @@ export default function HomeAccount({
             setRole(getHomeRole(data.user));
             setAccount(getAccountPresentation(data.user));
             verifiedUserId.current = data.user.id;
+            setProfileUserId(data.user.id);
           } else if (
             currentVerification === verification &&
             (identityChanged || (data.user !== null && data.user.id !== session.user.id))
@@ -78,6 +83,7 @@ export default function HomeAccount({
             setRole("user");
             setAccount(null);
             verifiedUserId.current = null;
+            setProfileUserId(null);
           } else if (currentVerification === verification && error) {
             console.error("Unable to refresh the verified account role.", error.message);
           }
@@ -87,6 +93,7 @@ export default function HomeAccount({
             setRole("user");
             setAccount(null);
             verifiedUserId.current = null;
+            setProfileUserId(null);
           }
         }
       }, 0);
@@ -122,9 +129,14 @@ export default function HomeAccount({
   }
 
   return (
-    <HomeFeed reviews={reviews} role={role} activePage={activePage} account={account}
-      signOut={signOut} signOutError={signOutError}>
-      {children}
-    </HomeFeed>
+    <>
+      <HomeFeed reviews={reviews} role={role} activePage={activePage} account={account}
+        signOut={signOut} signOutError={signOutError}>
+        {children}
+      </HomeFeed>
+      {profileUserId && <ProfileCompletion key={profileUserId} userId={profileUserId} signOut={signOut} signOutError={signOutError} />}
+    </>
   );
 }
+
+

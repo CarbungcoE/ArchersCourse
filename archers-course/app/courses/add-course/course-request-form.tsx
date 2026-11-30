@@ -19,8 +19,12 @@ export default function CourseRequestForm() {
       <form className={styles.formCard} onSubmit={handleSubmit} onChange={() => setSubmitted(false)}>
         <div className={styles.requestTopFields}>
           <label className={styles.field}>
+            <span>Course Code</span>
+            <input name="courseCode" type="text" placeholder="Ex. CSSWENG" required />
+          </label>
+          <label className={styles.field}>
             <span>Course Name</span>
-            <input name="course" type="text" placeholder="Ex. ST-MATH, GEARTAP, IEFUNDA" required />
+            <input name="course" type="text" placeholder="Ex. Software Engineering" required />
           </label>
           <label className={styles.field}>
             <span>College</span>

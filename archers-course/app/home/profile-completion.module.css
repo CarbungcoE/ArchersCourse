@@ -1,0 +1,30 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 1rem 4rem #0003;
+}
+.dialog::backdrop { background: #18181b80; }
+.dialog h2 { font-size: 1.5rem; font-weight: 600; }
+.dialog p { margin: .75rem 0 1.5rem; color: var(--secondary); }
+.dialog fieldset { display: flex; flex-direction: column; gap: .65rem; border: 0; padding: 0; }
+.dialog label { margin-top: .5rem; font-weight: 500; }
+.dialog input, .dialog select {
+  width: 100%; min-height: 2.875rem; padding: .65rem .75rem;
+  border: 1px solid var(--divider); border-radius: .5rem; background: var(--surface);
+  color: var(--foreground); font: inherit;
+}
+.dialog input::placeholder { color: var(--muted); font-size: .85rem; }
+.dialog :is(input, select, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.primary { margin-top: 1.25rem; padding: .8rem 1rem; border-radius: .5rem; background: var(--accent); color: white; font-weight: 500; cursor: pointer; }
+.signOut { display: block; margin: 1rem auto 0; color: var(--secondary); text-decoration: underline; cursor: pointer; }
+.dialog button:disabled { opacity: .6; cursor: wait; }
+.dialog .error { color: #b40000; }
