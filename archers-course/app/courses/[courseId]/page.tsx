@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCourseByIdentifier } from "@/data/course-catalog.server";
+import { mockCourses } from "@/data/mock-courses";
 import { getReviewsForCourse } from "@/data/reviews.server";
 import { DemoBadge } from "@/app/components/demo-badge";
 import { ReviewCard } from "@/app/home/review-card";
