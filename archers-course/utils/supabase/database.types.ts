@@ -18,8 +18,7 @@ export type Database = {
       user_profiles: {
         Row: {
           id: string;
-          first_name: string | null;
-          last_name: string | null;
+          full_name: string | null;
           year_level: number | null;
           degree: string | null;
           admin_status: boolean;
@@ -28,8 +27,7 @@ export type Database = {
         };
         Insert: {
           id: string;
-          first_name?: string | null;
-          last_name?: string | null;
+          full_name?: string | null;
           year_level?: number | null;
           degree?: string | null;
           admin_status?: boolean;
@@ -38,8 +36,7 @@ export type Database = {
         };
         Update: {
           id?: string;
-          first_name?: string | null;
-          last_name?: string | null;
+          full_name?: string | null;
           year_level?: number | null;
           degree?: string | null;
           admin_status?: boolean;
