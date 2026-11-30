@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import type { College } from "@/data/profile-details.client";
 import { createClient } from "@/utils/supabase/client";
 import { HomeIcon } from "../../home/home-controls";
 import { readCourseRequest } from "./course-request";
 import styles from "../courses.module.css";
 
-type College = { id: number; college_name: string };
 type Notice = { text: string; isError: boolean };
 
 const unavailable = "Course requests are unavailable because Supabase isn't configured for this deployment.";
@@ -77,23 +77,23 @@ export default function CourseRequestForm() {
         <div className={styles.requestTopFields}>
           <label className={styles.field}>
             <span>Course Code</span>
-            <input name="code" type="text" placeholder="Ex. ST-MATH, GEARTAP, IEFUNDA" maxLength={20} required />
+            <input name="code" type="text" placeholder="Ex. CSSWENG" maxLength={20} required />
           </label>
           <label className={styles.field}>
             <span>Course Name</span>
-            <input name="name" type="text" placeholder="Ex. Introduction to Programming" maxLength={50} required />
+            <input name="name" type="text" placeholder="Ex. Software Engineering" maxLength={50} required />
+          </label>
+          <label className={styles.field}>
+            <span>College</span>
+            <select name="college" required defaultValue="">
+              <option value="" disabled>Choose College</option>
+              {colleges.map((college) => (
+                <option key={college.id} value={college.id}>{college.college_name}</option>
+              ))}
+            </select>
           </label>
         </div>
 
-        <label className={`${styles.field} ${styles.fullField}`}>
-          <span>College</span>
-          <select name="college" required defaultValue="">
-            <option value="" disabled>Choose College</option>
-            {colleges.map((college) => (
-              <option key={college.id} value={college.id}>{college.college_name}</option>
-            ))}
-          </select>
-        </label>
         <label className={`${styles.field} ${styles.fullField}`}>
           <span>Course Information</span>
           <textarea name="information" placeholder="What should we know before adding this course?" maxLength={250} required />

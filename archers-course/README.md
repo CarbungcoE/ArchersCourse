@@ -55,3 +55,36 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+### Full-name profile migration
+
+`20261130150000_use_profile_full_name.sql` replaces the separate profile name columns
+with nullable `full_name`. It is safe when the column already exists. Run the entire
+file as one transaction after the preceding migrations: it backfills existing accounts
+from Auth metadata (`full_name`, then `name`, then other available name fields), preserves
+manually entered full names, and falls back to legacy profile names. Missing profile rows
+are repaired without changing existing user IDs, roles, reviews, or other profile fields.
+Accounts without any available name remain null and can complete their profile later.
+
+The same migration updates the new-user trigger and the review catalog, preserves demo
+authors, and removes the old columns without CASCADE. Existing sessions remain valid;
+users do not need to register or sign in again. Apply this migration to the Supabase
+project before expecting existing profile rows to contain full names. New reviews use
+`full_name` in the catalog, with `Account` as the fallback. Profile edits do not update
+Google's Auth metadata; the account menu continues to display the verified OAuth name.
+### Real review submission
+
+Apply `supabase/migrations/20261130170000_enable_review_submission.sql` after the
+previous migrations before enabling review submission in the shared Supabase project.
+It enforces one real review per user/course and a 5,000-character body limit. If
+existing real duplicates are found, the transaction fails without deleting data;
+resolve those records explicitly and rerun it. Seeded demo reviews remain separate.
+
+The create-review form verifies the authenticated user, checks the selected course's
+college, and inserts only that user's review. Reviews publish immediately. Tags are
+optional and comma-separated; duplicate tags are removed and missing # prefixes are
+added. A successful save navigates to `/home/`, where the browser loads the latest
+`review_catalog` rows from Supabase in both server and GitHub Pages deployments.
+Submission errors preserve the form, including a clear message for duplicate reviews.
+Manual smoke check: complete a profile, submit a review, confirm it appears on home,
+then attempt a second review of the same course and confirm it is rejected.
