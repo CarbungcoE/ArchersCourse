@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { domainAuthError, isAllowedSignupEmail } from '@/data/signup-email-policy'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -41,6 +42,27 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
 
   const user = data?.claims
+
+  if (
+    user &&
+    !isAllowedSignupEmail(user.email) &&
+    !request.nextUrl.pathname.startsWith('/auth')
+  ) {
+    // End sessions that belong to non-DLSU accounts, including ones created
+    // before the signup hook was enabled. signOut() clears the auth cookies
+    // through setAll, so they are copied onto the redirect.
+    await supabase.auth.signOut({ scope: 'local' })
+    const url = request.nextUrl.clone()
+    url.pathname = '/'
+    url.search = `?auth_error=${domainAuthError}`
+
+    const response = NextResponse.redirect(url)
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      response.cookies.set(cookie)
+    })
+
+    return response
+  }
 
   if (user && request.nextUrl.pathname === '/') {
     const url = request.nextUrl.clone()
