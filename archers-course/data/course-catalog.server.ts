@@ -1,10 +1,11 @@
 import { mockCourses, type Course } from "@/data/mock-courses";
 import { mockReviews } from "@/data/mock-reviews";
+import { isPagesBuild } from "@/utils/deployment";
 import { createClient } from "@/utils/supabase/server";
 import { mapCourseCatalogRow } from "./course-catalog";
 
 export async function getCourseCatalog(): Promise<Course[]> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+  if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     return [...mockCourses];
   }
 
@@ -22,7 +23,7 @@ export async function getCourseCatalog(): Promise<Course[]> {
 }
 
 export async function getCourseByIdentifier(identifier: string): Promise<Course | null> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+  if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     const listedCourse = mockCourses.find(({ id, code }) => id === identifier || code === identifier);
     if (listedCourse) return { ...listedCourse, name: listedCourse.name ?? listedCourse.code };
 

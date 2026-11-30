@@ -38,7 +38,11 @@ export default function PagesAuthCallback() {
 
   return (
     <main className="login-shell mx-auto py-10">
-      <p role="status">{failed ? "Unable to complete Google sign-in." : "Completing Google sign-in…"}</p>
+      <p role="status">
+        {failed
+          ? "Sign-in could not be completed. If creating an account, use an allowed email and choose that same account with Google."
+          : "Completing Google sign-in…"}
+      </p>
       {failed && <Link href="/" className="underline">Return to sign in</Link>}
     </main>
   );

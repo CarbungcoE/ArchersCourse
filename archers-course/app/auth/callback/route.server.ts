@@ -7,6 +7,12 @@ import { createClient } from '@/utils/supabase/server'
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
+  const signInFailed = () => NextResponse.redirect(`${origin}${basePath}/?auth_error=1`)
+
+  if (searchParams.has('error')) {
+    return signInFailed()
+  }
+
   // if "next" is in param, use it as the redirect URL
   let next = searchParams.get('next') ?? '/home'
   if (!next.startsWith('/')) {
@@ -31,6 +37,5 @@ export async function GET(request: Request) {
     }
   }
 
-  // return the user to an error page with instructions
-  return NextResponse.redirect(`${origin}${basePath}/auth/auth-code-error`)
+  return signInFailed()
 }
