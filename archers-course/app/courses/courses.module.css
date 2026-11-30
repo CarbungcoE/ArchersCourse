@@ -175,7 +175,11 @@
 }
 
 .formPage {
-  inline-size: min(100%, 46.25rem);
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 100%;
 }
 
 .pageTitle {
@@ -186,7 +190,9 @@
 }
 
 .formCard {
-  display: grid;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 1.125rem;
   inline-size: 100%;
   padding: 2.25rem 2.5rem;
@@ -211,7 +217,7 @@
 }
 
 .requestTopFields {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 1.2fr);
 }
 
 .field {
@@ -262,6 +268,10 @@
   inline-size: 100%;
 }
 
+.fullField:has(textarea) {
+  flex: 1;
+  grid-template-rows: auto minmax(9.5rem, 1fr);
+}
 .formActions {
   display: flex;
   flex-wrap: wrap;
@@ -364,6 +374,10 @@
     min-block-size: 8rem;
   }
 
+  .fullField:has(textarea) {
+    grid-template-rows: auto minmax(8rem, 1fr);
+  }
+
   .formActions {
     gap: 0.5rem;
   }
@@ -372,4 +386,65 @@
   .submitButton {
     flex: 1 1 8rem;
   }
+}
+
+.difficultySelect {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.difficultyTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  min-block-size: 2.625rem;
+  padding: 0.625rem 0.75rem;
+  border: 1.5px solid #858585;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: var(--weight-regular);
+  cursor: pointer;
+}
+
+.difficultyOptions {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline: 0;
+  z-index: 5;
+  max-block-size: 11rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--divider);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: 0 0.25rem 0.75rem #00000014;
+}
+
+.difficultyOptions > li {
+  min-block-size: 2.2rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.difficultyOptions > li[data-active="true"] {
+  background: var(--ghost);
+}
+
+.difficultyOptions > li[aria-selected="true"] {
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+
+.difficultyChevron {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--muted);
+  transform: rotate(180deg);
 }
