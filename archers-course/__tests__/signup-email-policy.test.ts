@@ -5,13 +5,13 @@ describe("signup email policy", () => {
   it.each([
     "student@dlsu.edu.ph",
     "STUDENT@DLSU.EDU.PH",
-    " earlcarbungco@gmail.com ",
   ])("allows %s", (email) => {
     expect(isAllowedSignupEmail(email)).toBe(true);
   });
 
   it.each([
     "student@gmail.com",
+    " earlcarbungco@gmail.com ",
     "earlcarbungco+test@gmail.com",
     "student@sub.dlsu.edu.ph",
     "student@notdlsu.edu.ph",
