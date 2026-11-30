@@ -241,6 +241,7 @@
 .empty { color: var(--secondary); font-size: var(--home-control-text); }
 
 .review {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-block-size: 20.25rem;
@@ -253,6 +254,16 @@
 .review:hover { border-color: var(--divider); }
 .review:focus-within { border-color: var(--accent-soft-outline); }
 .review:active { border-color: var(--accent); }
+.reviewCardLink {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+}
+.reviewCardLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.review .popover,
+.reviewHeading .courseLink,
+.vote { position: relative; z-index: 2; }
 .reviewHeader { display: flex; align-items: center; gap: 0.75rem; }
 .byline { display: flex; flex: 1; min-inline-size: 0; align-items: baseline; gap: 1.25rem; font-size: var(--home-control-text); }
 .studentId, .date { flex: none; white-space: nowrap; color: var(--muted); }
@@ -305,6 +316,8 @@
 .courseName { font-size: var(--home-course-text); }
 .reviewTitle { position: relative; padding-inline-start: 0.75rem; font-size: var(--home-review-title-text); }
 .reviewTitle::before { content: ""; position: absolute; inset: 0.16em auto 0.16em 0; border-inline-start: var(--layout-line); }
+.courseLink { color: inherit; text-decoration: none; }
+.courseLink:hover { color: var(--accent); text-decoration: underline; }
 
 .reviewMeta {
   display: flex;

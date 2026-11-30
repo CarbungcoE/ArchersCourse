@@ -1,15 +1,33 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { dlsuEmailDomain, domainAuthError } from "@/data/signup-email-policy";
 import { createClient } from "@/utils/supabase/client";
 import { basePath, isPagesBuild } from "@/utils/deployment";
 import Image from "next/image";
 
 export default function SignInCard() {
+  const [signInError, setSignInError] = useState("");
+  const callbackError = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const authError = new URLSearchParams(window.location.search).get("auth_error");
+    if (authError !== null) {
+      if (callbackError.current) {
+        callbackError.current.hidden = false;
+        callbackError.current.textContent = authError === domainAuthError
+          ? `Only @${dlsuEmailDomain} Google accounts can sign in. Please use your DLSU account.`
+          : `Sign-in could not be completed. If creating an account, use your @${dlsuEmailDomain} email and choose that same account with Google.`;
+      }
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
 
   async function handleGoogleSignIn() {
+    setSignInError("");
     const supabase = createClient();
     if (!supabase) {
-      alert("Google sign-in is unavailable because Supabase hasn’t been configured for this deployment.");
+      setSignInError("Google sign-in is unavailable because Supabase hasn’t been configured for this deployment.");
       return;
     }
 
@@ -21,14 +39,15 @@ export default function SignInCard() {
         redirectTo: `${window.location.origin}${basePath}${callbackPath}`,
         queryParams: {
           prompt: "select_account",
-          hd: "dlsu.edu.ph",
+          // Hints Google to offer only DLSU accounts; enforcement happens server-side.
+          hd: dlsuEmailDomain,
         },
       },
     });
 
     if (error) {
       console.error("Google sign-in failed:", error.message);
-      alert("Unable to start Google sign-in. Please try again.");
+      setSignInError("Unable to start Google sign-in. Please try again.");
     }
   }
 
@@ -39,15 +58,17 @@ export default function SignInCard() {
         Welcome to ArchersCourse
       </h2>
       <p className="mt-[1.125rem] text-base leading-[1.21] text-muted">
-        Sign in using your DLSU Google account.
+        Use your DLSU Google account (@dlsu.edu.ph) to sign in.
       </p>
-      <button type="button" onClick={handleGoogleSignIn} className="sign-in-button mt-[3.4375rem] flex min-h-[3.625rem] w-full cursor-pointer items-center justify-center gap-3 rounded-[0.625rem] bg-foreground px-4 py-3 text-base leading-tight font-semibold text-background transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent active:bg-zinc-700">
+      {signInError && <p role="alert" className="mt-2 text-left text-sm text-red-700">{signInError}</p>}
+      <p ref={callbackError} role="alert" hidden className="mt-2 text-left text-sm text-red-700" />
+      <button type="button" onClick={handleGoogleSignIn} className="sign-in-button mt-8 flex min-h-[3.625rem] w-full cursor-pointer items-center justify-center gap-3 rounded-[0.625rem] bg-foreground px-4 py-3 text-base leading-tight font-semibold text-background transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent active:bg-zinc-700">
         <Image src={`${basePath}/login/google.png`} width={20} height={20} alt="" />
         Continue with Google
       </button>
       <Image src={`${basePath}/login/divider.svg`} width={479} height={1} alt="" className="sign-in-divider mt-[3.5rem] h-px w-full" />
       <p className="sign-in-note mt-[3.0625rem] text-sm leading-[1.21] text-muted">
-        Use your school-provided DLSU Google account<br className="block" /> to access ArchersCourse.
+        Supabase must have the Before User Created email hook enabled to enforce this rule server-side.
       </p>
     </section>
   );

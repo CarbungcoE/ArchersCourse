@@ -13,10 +13,11 @@ const formatDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export function ReviewCard({ review, voted, onVote }: {
+export function ReviewCard({ review, voted, onVote, linkToReview = true }: {
   review: Review;
   voted: boolean;
   onVote?: () => void;
+  linkToReview?: boolean;
 }) {
   const titleId = `review-${review.id}`;
   const voteCount = review.upvotes + Number(voted);
@@ -24,6 +25,10 @@ export function ReviewCard({ review, voted, onVote }: {
   return (
     <article aria-labelledby={titleId} className={styles.review}
       data-demo={review.isDemo ? "true" : undefined}>
+      {linkToReview && (
+        <Link href={`/reviews/${encodeURIComponent(review.id)}`} className={styles.reviewCardLink}
+          aria-label={`Read full review: ${review.title}`} />
+      )}
       <header className={styles.reviewHeader}>
         <span className={styles.avatar} aria-hidden="true" />
         <div className={styles.byline}>
@@ -42,7 +47,13 @@ export function ReviewCard({ review, voted, onVote }: {
           {review.course}
         </Link>
         {review.isDemo && <DemoBadge />}
-        <span className={styles.reviewTitle}>{review.title}</span>
+        {linkToReview ? (
+          <Link href={`/reviews/${encodeURIComponent(review.id)}`} className={`${styles.reviewTitle} ${styles.courseLink}`}>
+            {review.title}
+          </Link>
+        ) : (
+          <span className={styles.reviewTitle}>{review.title}</span>
+        )}
       </h2>
 
       <div className={styles.reviewMeta}>

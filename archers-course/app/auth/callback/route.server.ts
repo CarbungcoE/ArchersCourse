@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { domainAuthError, isAllowedSignupEmail } from '@/data/signup-email-policy'
 import { basePath } from '@/utils/deployment'
 
 // The client you created from the Server-Side Auth instructions
@@ -7,6 +8,12 @@ import { createClient } from '@/utils/supabase/server'
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
+  const signInFailed = () => NextResponse.redirect(`${origin}${basePath}/?auth_error=1`)
+
+  if (searchParams.has('error')) {
+    return signInFailed()
+  }
+
   // if "next" is in param, use it as the redirect URL
   let next = searchParams.get('next') ?? '/home'
   if (!next.startsWith('/')) {
@@ -16,7 +23,12 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+    if (!error && !isAllowedSignupEmail(data.user?.email)) {
+      // Accounts created before the signup hook existed can still reach this point.
+      await supabase.auth.signOut({ scope: 'local' })
+      return NextResponse.redirect(`${origin}${basePath}/?auth_error=${domainAuthError}`)
+    }
     if (!error) {
       const forwardedHost = request.headers.get('x-forwarded-host') // original origin before load balancer
       const isLocalEnv = process.env.NODE_ENV === 'development'
@@ -31,6 +43,5 @@ export async function GET(request: Request) {
     }
   }
 
-  // return the user to an error page with instructions
-  return NextResponse.redirect(`${origin}${basePath}/auth/auth-code-error`)
+  return signInFailed()
 }

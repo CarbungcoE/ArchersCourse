@@ -1,9 +1,10 @@
 import { mockReviews, type Review } from "@/data/mock-reviews";
 import { createClient } from "@/utils/supabase/server";
+import { isPagesBuild } from "@/utils/deployment";
 import { mapReviewCatalogRow } from "./review-catalog";
 
 export async function getReviewCatalog(): Promise<readonly Review[]> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+  if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     return mockReviews;
   }
 
@@ -22,7 +23,7 @@ export async function getReviewCatalog(): Promise<readonly Review[]> {
 }
 
 export async function getReviewsForCourse(courseId: string): Promise<readonly Review[]> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+  if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     return mockReviews.filter((review) => review.courseId === courseId);
   }
 
@@ -44,4 +45,27 @@ export async function getReviewsForCourse(courseId: string): Promise<readonly Re
   }
 
   return data.map(mapReviewCatalogRow);
+}
+
+export async function getReviewByIdentifier(identifier: string): Promise<Review | null> {
+  if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return mockReviews.find((review) => review.id === identifier) ?? null;
+  }
+
+  if (!/^[1-9]\d*$/.test(identifier)) return null;
+  const reviewId = Number(identifier);
+  if (!Number.isSafeInteger(reviewId)) return null;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("review_catalog")
+    .select("id, author_name, student_id, course_id, course_name, course_type, review_title, review_body, review_date, review_tags, review_difficulty, review_upvotes, is_demo")
+    .eq("id", reviewId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to load review ${identifier}: ${error.message}`);
+  }
+
+  return data ? mapReviewCatalogRow(data) : null;
 }
