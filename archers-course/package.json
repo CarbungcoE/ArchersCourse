@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:backend": "vitest",
-    "test:backend:ci": "vitest run"
+    "test:backend:ci": "vitest run --reporter=tree"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
