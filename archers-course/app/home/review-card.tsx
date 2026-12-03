@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { courseHref, reviewHref } from "@/utils/detail-links";
 import type { Review } from "@/data/mock-reviews";
 import { DemoBadge } from "../components/demo-badge";
 import { HomeIcon, HomePopover } from "./home-controls";
@@ -26,7 +27,7 @@ export function ReviewCard({ review, voted, onVote, linkToReview = true }: {
     <article aria-labelledby={titleId} className={styles.review}
       data-demo={review.isDemo ? "true" : undefined}>
       {linkToReview && (
-        <Link href={`/reviews/${encodeURIComponent(review.id)}`} className={styles.reviewCardLink}
+        <Link href={reviewHref(review.id)} className={styles.reviewCardLink}
           aria-label={`Read full review: ${review.title}`} />
       )}
       <header className={styles.reviewHeader}>
@@ -43,12 +44,12 @@ export function ReviewCard({ review, voted, onVote, linkToReview = true }: {
       </header>
 
       <h2 id={titleId} className={styles.reviewHeading}>
-        <Link href={`/courses/${encodeURIComponent(review.courseId)}`} className={`${styles.courseName} ${styles.courseLink}`}>
+        <Link href={courseHref(review.courseId)} className={`${styles.courseName} ${styles.courseLink}`}>
           {review.course}
         </Link>
         {review.isDemo && <DemoBadge />}
         {linkToReview ? (
-          <Link href={`/reviews/${encodeURIComponent(review.id)}`} className={`${styles.reviewTitle} ${styles.courseLink}`}>
+          <Link href={reviewHref(review.id)} className={`${styles.reviewTitle} ${styles.courseLink}`}>
             {review.title}
           </Link>
         ) : (

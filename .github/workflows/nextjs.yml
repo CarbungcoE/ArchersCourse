@@ -83,6 +83,8 @@ jobs:
           test -s out/index.html
           test -s out/auth/callback/index.html
           test -s out/home/index.html
+          test -s out/reviews/view/index.html
+          test -s out/courses/view/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
