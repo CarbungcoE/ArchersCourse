@@ -19,8 +19,10 @@ export async function loadCourseDetail(id: string) {
   if (numeric && !Number.isSafeInteger(Number(id))) return null;
   const supabase = createClient();
   if (!supabase) throw new Error("Course details are unavailable.");
+  // Previously exported course cards used lowercase slugs for these two codes.
+  const code = id === "ccicomp" || id === "ccdsalg" ? id.toUpperCase() : id;
   const query = supabase.from("course_catalog").select(courseColumns);
-  const { data, error } = await (numeric ? query.eq("id", Number(id)) : query.eq("course_code", id)).maybeSingle();
+  const { data, error } = await (numeric ? query.eq("id", Number(id)) : query.eq("course_code", code)).maybeSingle();
   if (error) throw new Error("Unable to load this course. Please try again.");
   if (!data) return null;
   const course = mapCourseCatalogRow(data);
