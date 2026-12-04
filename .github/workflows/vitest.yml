@@ -1,0 +1,41 @@
+name: Backend Tests (Vitest)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "archers-course/**"
+      - ".github/workflows/vitest.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "archers-course/**"
+      - ".github/workflows/vitest.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./archers-course
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: archers-course/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Vitest suite
+        run: npm run test:backend:ci
