@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fetchCourseCatalog } from "../data/course-catalog";
 import { loadCourseDetail, loadReviewDetail } from "../data/detail-pages.client";
 
 const { createClient, from } = vi.hoisted(() => ({ createClient: vi.fn(), from: vi.fn() }));
@@ -14,6 +15,21 @@ function detailQuery(result: unknown) {
 }
 
 describe("browser detail data", () => {
+  it("lists live course IDs and counts, including courses with no reviews", async () => {
+    const rows = [ { ...course, id: 18, course_code: "CCICOMP", course_rev_tot: 0 },
+      { ...course, id: 29, course_code: "CCDSALG", course_rev_tot: 3 } ];
+    from.mockReturnValue({ select: () => ({ order: () => ({ order: async () => ({ data: rows, error: null }) }) }) });
+    expect(await fetchCourseCatalog(createClient())).toMatchObject([
+      { id: "18", reviewCount: 0 }, { id: "29", reviewCount: 3 },
+    ]);
+    expect(from).toHaveBeenCalledWith("course_catalog");
+  });
+  it.each(["ccicomp", "ccdsalg"])("resolves the old Pages link for %s", async slug => {
+    const query = detailQuery({ data: null, error: null });
+    from.mockReturnValue(query);
+    await loadCourseDetail(slug);
+    expect(query.eq).toHaveBeenCalledWith("course_code", slug.toUpperCase());
+  });
   it("loads a database review that did not exist at build time", async () => {
     const query = detailQuery({ data: review, error: null });
     from.mockReturnValue(query);
