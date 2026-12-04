@@ -8,6 +8,11 @@ function isValidYearLevel(value: number | null): value is number {
   return value !== null && Number.isInteger(value) && value > 0 && value <= 2147483647;
 }
 
+export function profileSubtitle(profile: ProfileDetails) {
+  const batch = isValidYearLevel(profile.year_level) ? `ID ${profile.year_level}` : "";
+  return [batch, profile.degree?.trim()].filter(Boolean).join(" · ");
+}
+
 export function needsProfileDetails(profile: ProfileDetails) {
   return !profile.college_id || !profile.degree?.trim() || !isValidYearLevel(profile.year_level);
 }

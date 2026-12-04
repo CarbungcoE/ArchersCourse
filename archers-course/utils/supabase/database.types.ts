@@ -153,6 +153,7 @@ export type Database = {
       };
       reviews: {
         Row: {
+          is_demo: boolean;
           id: number;
           user_id: string;
           course_id: number;
@@ -265,6 +266,7 @@ export type Database = {
           id: number | null;
           author_name: string | null;
           author_avatar_url: string | null;
+          author_id: string | null;
           student_id: string | null;
           course_id: number | null;
           course_name: string | null;

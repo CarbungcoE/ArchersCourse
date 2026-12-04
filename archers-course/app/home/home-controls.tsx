@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type RefObject, type ReactNode } from "react";
 import styles from "./home.module.css";
 
 const icons = {
@@ -9,6 +9,8 @@ const icons = {
   list: <path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01" />,
   bell: <path d="M10 20a2 2 0 0 0 4 0M4 17h16c-2-2-2.5-4-2.5-7a5.5 5.5 0 0 0-11 0c0 3-.5 5-2.5 7z" />,
   book: <path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 17c0-1.1.9-2 2-2h13" />,
+  lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
+  trash: <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />,
   ellipsis: <><circle cx="12" cy="3" r="1.45" /><circle cx="12" cy="12" r="1.45" /><circle cx="12" cy="21" r="1.45" /></>,
   chevron: <path d="m6 15 6-6 6 6" />,
   arrowUp: <path d="M12 20V4m-7 7 7-7 7 7" />,
@@ -44,15 +46,17 @@ export function HomeButton({ children, className = "", icon = "plus", variant = 
   );
 }
 
-export function HomePopover({ label, trigger, triggerClassName, children }: {
+export function HomePopover({ label, trigger, triggerClassName, children, buttonRef }: {
   label: string;
   trigger: ReactNode;
   triggerClassName: string;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const localRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = buttonRef ?? localRef;
 
   return (
     <div className={styles.popover} onBlur={(event) => {

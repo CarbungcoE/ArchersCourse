@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { loadProfileDetails, needsProfileDetails, saveProfileDetails, validateProfileDetails } from "../data/profile-details.client";
+import { loadProfileDetails, needsProfileDetails, profileSubtitle, saveProfileDetails, validateProfileDetails } from "../data/profile-details.client";
 
 const { createClient, from } = vi.hoisted(() => ({ createClient: vi.fn(), from: vi.fn() }));
 vi.mock("@/utils/supabase/client", () => ({ createClient }));
@@ -10,6 +10,12 @@ const input = { collegeId: "1", degree: " BS Computer Science ", yearLevel: "2" 
 beforeEach(() => { vi.resetAllMocks(); createClient.mockReturnValue({ from }); });
 
 describe("profile completion", () => {
+  it("formats the sidebar batch and program, omitting missing values", () => {
+    expect(profileSubtitle({ ...complete, year_level: 124 })).toBe("ID 124 · BS Computer Science");
+    expect(profileSubtitle({ ...complete, year_level: null })).toBe("BS Computer Science");
+    expect(profileSubtitle({ ...complete, degree: null })).toBe("ID 2");
+    expect(profileSubtitle({ ...complete, year_level: null, degree: " " })).toBe("");
+  });
   it("prompts for each missing field, blanks and unsupported years", () => {
     expect(needsProfileDetails(complete)).toBe(false);
     for (const profile of [{ ...complete, college_id: null }, { ...complete, degree: "  " }, { ...complete, year_level: null }, { ...complete, year_level: 0 }]) {

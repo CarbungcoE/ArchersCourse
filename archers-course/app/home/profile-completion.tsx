@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { loadProfileDetails, needsProfileDetails, saveProfileDetails, type College, type ProfileInput } from "@/data/profile-details.client";
+import { loadProfileDetails, needsProfileDetails, saveProfileDetails, type ProfileDetails, type College, type ProfileInput } from "@/data/profile-details.client";
 import styles from "./profile-completion.module.css";
 
-export default function ProfileCompletion({ userId, signOut, signOutError }: { userId: string; signOut: () => Promise<void>; signOutError: string | null }) {
+export default function ProfileCompletion({ userId, signOut, signOutError, onProfile }: { onProfile: (userId: string, details: ProfileDetails) => void; userId: string; signOut: () => Promise<void>; signOutError: string | null }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<"loading" | "required" | "complete" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -17,6 +17,7 @@ export default function ProfileCompletion({ userId, signOut, signOutError }: { u
     let active = true;
     loadProfileDetails(userId).then(({ profile, colleges }) => {
       if (!active) return;
+      onProfile(userId, profile);
       setColleges(colleges);
       setInput({ collegeId: profile.college_id?.toString() ?? "", degree: profile.degree ?? "", yearLevel: profile.year_level?.toString() ?? "" });
       setStatus(needsProfileDetails(profile) ? "required" : "complete");
@@ -26,7 +27,7 @@ export default function ProfileCompletion({ userId, signOut, signOutError }: { u
       setStatus("error");
     });
     return () => { active = false; };
-  }, [userId, attempt]);
+  }, [userId, attempt, onProfile]);
 
   useEffect(() => {
     const element = dialog.current;
@@ -40,7 +41,8 @@ export default function ProfileCompletion({ userId, signOut, signOutError }: { u
     setSaving(true);
     setError("");
     try {
-      await saveProfileDetails(userId, input, colleges);
+      const saved = await saveProfileDetails(userId, input, colleges);
+      onProfile(userId, saved);
       setStatus("complete");
     } catch (error) {
       setError(error instanceof Error ? error.message : "Unable to save your profile. Please try again.");

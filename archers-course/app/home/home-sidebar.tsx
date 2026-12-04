@@ -7,6 +7,7 @@ import styles from "./home.module.css";
 
 const navigation: readonly { label: string; icon: HomeIconName; href: string; page: HomePage }[] = [
   { label: "Courses", icon: "book", href: "/courses", page: "courses" },
+  { label: "My Reviews", icon: "pencil", href: "/my-reviews", page: "my-reviews" },
   { label: "Add a Course", icon: "plus", href: "/courses/add-course", page: "add-course" },
 ];
 
@@ -54,8 +55,9 @@ export function HomeSidebar({ role, onNavigate, activePage, account, onSignOut, 
           trigger={
             <>
               <ProfileAvatar name={account?.displayName ?? "Account"} url={account?.avatarUrl} />
-              <span className={styles.profileName} title={account?.displayName ?? "Account"}>
-                {account?.displayName ?? "Account"}
+              <span className={styles.profileText}>
+                <span className={styles.profileName} title={account?.displayName ?? "Account"}>{account?.displayName ?? "Account"}</span>
+                {account?.subtitle && <span className={styles.profileSubtitle}>{account.subtitle}</span>}
               </span>
               <HomeIcon name="chevron" className={styles.profileChevron} />
             </>
