@@ -1,5 +1,9 @@
 "use client";
 
+import { useContext, useRef, useState } from "react";
+import { ReviewViewer } from "./review-viewer";
+import { deleteReview } from "@/data/reviews.client";
+import { basePath } from "@/utils/deployment";
 import Link from "next/link";
 import ProfileAvatar from "./profile-avatar";
 import { courseHref, reviewHref } from "@/utils/detail-links";
@@ -26,6 +30,30 @@ export function ReviewCard({ review, voted, onVote, voteCount = review.upvotes, 
   linkToReview?: boolean;
   fullBody?: boolean;
 }) {
+  const { userId, isAdmin } = useContext(ReviewViewer);
+  const owner = Boolean(userId && userId === review.authorId && !review.isDemo);
+  const canDelete = Boolean(userId && (owner || isAdmin) && /^[1-9]\d*$/.test(review.id));
+  const dialog = useRef<HTMLDialogElement>(null);
+  const optionsButton = useRef<HTMLButtonElement>(null);
+  const busy = useRef(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function removeReview() {
+    if (!canDelete || busy.current) return;
+    busy.current = true;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteReview(review.id);
+      window.location.replace(`${basePath}/${owner ? "my-reviews" : "home"}/`);
+    } catch {
+      setDeleteError("Unable to delete this review. Refresh and try again.");
+      busy.current = false;
+      setDeleting(false);
+    }
+  }
+
   const titleId = `review-${review.id}`;
 
   return (
@@ -42,11 +70,32 @@ export function ReviewCard({ review, voted, onVote, voteCount = review.upvotes, 
           <span className={styles.studentId}>{review.studentId}</span>
         </div>
         <time dateTime={review.date} className={styles.date}>{formatDate.format(new Date(review.date))}</time>
-        <HomePopover label={`Options for ${review.title}`} trigger={<HomeIcon name="ellipsis" />}
+        {canDelete && <HomePopover buttonRef={optionsButton} label={`Options for ${review.title}`} trigger={<HomeIcon name="ellipsis" />}
           triggerClassName={`${styles.iconButton} ${styles.reviewOptions}`}>
-          <p className={styles.reviewOptionsMessage}>Review actions are unavailable.</p>
-        </HomePopover>
+          {owner && <Link href={`/reviews/edit/?id=${review.id}`} className={styles.editAction}>Edit review</Link>}
+          <button type="button" className={styles.signOutButton} aria-haspopup="dialog" onClick={() => {
+            setDeleteError(null);
+            dialog.current?.showModal();
+          }}>
+            Delete review
+          </button>
+        </HomePopover>}
       </header>
+      {canDelete && <dialog ref={dialog} className={styles.deleteDialog}
+        aria-labelledby={titleId + "-delete"} aria-describedby={titleId + "-warning"}
+        onClose={() => optionsButton.current?.focus()}
+        onCancel={(event) => { if (busy.current) event.preventDefault(); }}>
+        <span className={styles.trashBadge}><HomeIcon name="trash" /></span>
+        <h2 id={titleId + "-delete"}>Delete review?</h2>
+        <p id={titleId + "-warning"}>This review will be permanently deleted.</p>
+        {deleteError && <p role="alert" className={styles.voteError}>{deleteError}</p>}
+        <div className={styles.deleteButtons}>
+          <button type="button" disabled={deleting} onClick={() => dialog.current?.close()}>Cancel</button>
+          <button type="button" disabled={deleting} onClick={removeReview}>
+            {deleting ? "Deleting…" : "Delete review"}
+          </button>
+        </div>
+      </dialog>}
 
       <h2 id={titleId} className={styles.reviewHeading}>
         <Link href={courseHref(review.courseId)} className={`${styles.courseName} ${styles.courseLink}`}>

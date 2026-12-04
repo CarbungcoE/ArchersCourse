@@ -12,6 +12,8 @@ import { HomeSidebar } from "./home-sidebar";
 import styles from "./home.module.css";
 
 
+import { ReviewViewer } from "./review-viewer";
+
 const HomeSearchContext = createContext<{ query: string; setQuery: (query: string) => void } | null>(null);
 
 export function useHomeSearch() {
@@ -24,6 +26,7 @@ export default function HomeFeed({
   reviews,
   role,
   activePage = "home",
+  userId = null,
   account,
   signOut,
   signOutError,
@@ -32,6 +35,7 @@ export default function HomeFeed({
   reviews: readonly Review[];
   role: HomeRoleState;
   activePage?: HomePage;
+  userId?: string | null;
   account: AccountPresentation | null;
   signOut: () => void;
   signOutError: string | null;
@@ -54,6 +58,7 @@ export default function HomeFeed({
   }
 
   return (
+    <ReviewViewer.Provider value={{ userId, isAdmin: role === "admin" }}>
     <HomeSearchContext.Provider value={{ query: search, setQuery: setSearch }}>
       <div className={styles.shell}>
         <header className={styles.topBar}>
@@ -78,7 +83,7 @@ export default function HomeFeed({
         </aside>
 
         <main className={styles.feed}>
-          {children ?? (account ? <HomeReviews initialReviews={reviews} /> : <p role="status" className={styles.empty}>Checking your session…</p>)}
+          {children ?? (account && (activePage !== "my-reviews" || userId) ? <HomeReviews initialReviews={reviews} authorId={activePage === "my-reviews" ? userId : null} /> : <p role="status" className={styles.empty}>Checking your session…</p>)}
         </main>
 
         <dialog id={drawerId} ref={drawer} aria-label="Navigation" className={styles.drawer}
@@ -95,5 +100,6 @@ export default function HomeFeed({
         </dialog>
       </div>
     </HomeSearchContext.Provider>
+    </ReviewViewer.Provider>
   );
 }

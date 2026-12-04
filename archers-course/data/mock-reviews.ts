@@ -2,6 +2,7 @@ export type Review = {
   id: string;
   courseId: string;
   author: string;
+  authorId?: string | null;
   avatarUrl?: string | null;
   studentId: string;
   date: string;

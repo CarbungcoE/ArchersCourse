@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Review } from "@/data/mock-reviews";
 import { basePath } from "@/utils/deployment";
 import { createClient } from "@/utils/supabase/client";
 import { getAccountPresentation, type AccountPresentation } from "./account-presentation";
+import { profileSubtitle, type ProfileDetails } from "@/data/profile-details.client";
 import HomeFeed from "./home-feed";
 import ProfileCompletion from "./profile-completion";
 import { getHomeRole, type HomePage, type HomeRoleState } from "./home-role";
@@ -29,6 +30,10 @@ export default function HomeAccount({
   const [role, setRole] = useState<HomeRoleState>(initialRole);
   const [account, setAccount] = useState<AccountPresentation | null>(initialAccount);
   const [signOutError, setSignOutError] = useState<string | null>(null);
+  const [sidebarProfile, setSidebarProfile] = useState<{ userId: string; subtitle: string } | null>(null);
+  const updateSidebarProfile = useCallback((userId: string, profile: ProfileDetails) => {
+    setSidebarProfile({ userId, subtitle: profileSubtitle(profile) });
+  }, []);
   const verifiedUserId = useRef(initialUserId);
   const [profileUserId, setProfileUserId] = useState(initialUserId);
 
@@ -130,11 +135,12 @@ export default function HomeAccount({
 
   return (
     <>
-      <HomeFeed key={`feed-${profileUserId ?? "signed-out"}`} reviews={reviews} role={role} activePage={activePage} account={account}
+      <HomeFeed key={`feed-${profileUserId ?? "signed-out"}`} reviews={reviews} userId={profileUserId} role={role} activePage={activePage}
+        account={account && sidebarProfile && sidebarProfile.userId === profileUserId ? { ...account, subtitle: sidebarProfile.subtitle } : account}
         signOut={signOut} signOutError={signOutError}>
         {children}
       </HomeFeed>
-      {profileUserId && <ProfileCompletion key={`profile-${profileUserId}`} userId={profileUserId} signOut={signOut} signOutError={signOutError} />}
+      {profileUserId && <ProfileCompletion key={`profile-${profileUserId}`} userId={profileUserId} onProfile={updateSidebarProfile} signOut={signOut} signOutError={signOutError} />}
     </>
   );
 }

@@ -2,21 +2,27 @@ import { createClient } from "@/utils/supabase/client";
 
 export type NewReviewInput = { courseId: string; collegeId: string; title: string; body: string; difficulty: string; tags: string };
 
-export function validateNewReview(input: NewReviewInput) {
-  const courseId = Number(input.courseId);
-  const collegeId = Number(input.collegeId);
+export type ReviewFields = Omit<NewReviewInput, "courseId" | "collegeId">;
+
+export function validateReviewFields(input: ReviewFields) {
   const difficulty = Number(input.difficulty);
   const title = input.title.trim();
   const body = input.body.trim();
-  if (!Number.isSafeInteger(courseId) || courseId < 1 || !Number.isSafeInteger(collegeId) || collegeId < 1) {
-    throw new Error("Please select a course and its college.");
-  }
   if (!title || [...title].length > 120) throw new Error("Enter a review title of 1–120 characters.");
   if (!body || [...body].length > 2048) throw new Error("Enter a review of 1–2,048 characters.");
   if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 10) throw new Error("Choose a difficulty rating from 1 to 10.");
   const tags = [...new Set(input.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
     .map((tag) => tag.startsWith("#") ? tag : `#${tag}`))];
-  return { courseId, collegeId, title, body, difficulty, tags };
+  return { title, body, difficulty, tags };
+}
+
+export function validateNewReview(input: NewReviewInput) {
+  const courseId = Number(input.courseId);
+  const collegeId = Number(input.collegeId);
+  if (!Number.isSafeInteger(courseId) || courseId < 1 || !Number.isSafeInteger(collegeId) || collegeId < 1) {
+    throw new Error("Please select a course and its college.");
+  }
+  return { courseId, collegeId, ...validateReviewFields(input) };
 }
 
 export async function createReview(input: NewReviewInput) {

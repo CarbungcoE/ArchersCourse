@@ -6,10 +6,10 @@ import { HomeIcon } from "../../home/home-controls";
 
 const ratings = Array.from({ length: 10 }, (_, index) => index + 1);
 
-export default function DifficultySelect({ disabled = false }: { disabled?: boolean }) {
-  const [value, setValue] = useState(1);
+export default function DifficultySelect({ disabled = false, initialValue = 1 }: { disabled?: boolean; initialValue?: number }) {
+  const [value, setValue] = useState(initialValue);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(1);
+  const [active, setActive] = useState(initialValue);
   const id = useId();
   const options = useRef<HTMLUListElement>(null);
 

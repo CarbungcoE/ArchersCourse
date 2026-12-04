@@ -2,6 +2,7 @@ import { secureAvatarUrl } from "@/utils/avatar";
 
 export type AccountPresentation = {
   displayName: string;
+  subtitle?: string;
   email: string | null;
   avatarUrl: string | null;
 };
