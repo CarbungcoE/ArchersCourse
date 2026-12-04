@@ -130,11 +130,11 @@ export default function HomeAccount({
 
   return (
     <>
-      <HomeFeed reviews={reviews} role={role} activePage={activePage} account={account}
+      <HomeFeed key={`feed-${profileUserId ?? "signed-out"}`} reviews={reviews} role={role} activePage={activePage} account={account}
         signOut={signOut} signOutError={signOutError}>
         {children}
       </HomeFeed>
-      {profileUserId && <ProfileCompletion key={profileUserId} userId={profileUserId} signOut={signOut} signOutError={signOutError} />}
+      {profileUserId && <ProfileCompletion key={`profile-${profileUserId}`} userId={profileUserId} signOut={signOut} signOutError={signOutError} />}
     </>
   );
 }

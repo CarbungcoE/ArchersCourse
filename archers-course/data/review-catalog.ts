@@ -1,3 +1,4 @@
+import { secureAvatarUrl } from "@/utils/avatar";
 import type { Database } from "@/utils/supabase/database.types";
 import type { Review } from "./mock-reviews";
 
@@ -26,6 +27,7 @@ export function mapReviewCatalogRow(row: ReviewCatalogRow): Review {
     id: String(row.id),
     courseId: String(row.course_id),
     author: row.author_name,
+    avatarUrl: secureAvatarUrl(row.author_avatar_url),
     studentId: row.student_id,
     date: row.review_date,
     course: row.course_name,

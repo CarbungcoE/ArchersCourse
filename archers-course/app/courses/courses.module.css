@@ -448,3 +448,15 @@
   color: var(--muted);
   transform: rotate(180deg);
 }
+
+.reviewDetailPage {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  gap: 1rem;
+}
+.reviewDetailPage > .backToCourses { flex: none; align-self: flex-start; margin: 0; }
+.reviewDetailCard { inline-size: 100%; min-inline-size: 0; }
+
+.characterCount { justify-self: end; color: var(--muted); font-size: var(--text-meta); font-weight: var(--weight-regular); }
+.fullField:has(textarea) { grid-template-rows: auto minmax(9.5rem, 1fr) auto; }

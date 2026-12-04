@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import ProfileAvatar from "./profile-avatar";
 import { HomeButton, HomeIcon, HomePopover, type HomeIconName } from "./home-controls";
 import type { AccountPresentation } from "./account-presentation";
 import type { HomePage, HomeRoleState } from "./home-role";
@@ -53,15 +53,7 @@ export function HomeSidebar({ role, onNavigate, activePage, account, onSignOut, 
           triggerClassName={styles.profileTrigger}
           trigger={
             <>
-              <span className={styles.avatar} aria-hidden="true">
-                {account?.avatarUrl ? (
-                  <Image src={account.avatarUrl} alt="" width={52} height={52} unoptimized className={styles.avatarImage} />
-                ) : (
-                  <span className={styles.avatarFallback}>
-                    {(account?.displayName ?? "A").split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("")}
-                  </span>
-                )}
-              </span>
+              <ProfileAvatar name={account?.displayName ?? "Account"} url={account?.avatarUrl} />
               <span className={styles.profileName} title={account?.displayName ?? "Account"}>
                 {account?.displayName ?? "Account"}
               </span>

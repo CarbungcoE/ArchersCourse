@@ -12,7 +12,7 @@ export function validateNewReview(input: NewReviewInput) {
     throw new Error("Please select a course and its college.");
   }
   if (!title || [...title].length > 120) throw new Error("Enter a review title of 1–120 characters.");
-  if (!body || [...body].length > 5000) throw new Error("Enter a review of 1–5,000 characters.");
+  if (!body || [...body].length > 2048) throw new Error("Enter a review of 1–2,048 characters.");
   if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 10) throw new Error("Choose a difficulty rating from 1 to 10.");
   const tags = [...new Set(input.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
     .map((tag) => tag.startsWith("#") ? tag : `#${tag}`))];
