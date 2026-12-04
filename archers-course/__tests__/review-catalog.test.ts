@@ -8,6 +8,7 @@ describe("review catalog mapping", () => {
     const row: Database["public"]["Views"]["review_catalog"]["Row"] = {
       id: 21,
       author_name: "LAST NAME, Firstname M.I",
+      author_avatar_url: null,
       student_id: "ID 12X",
       course_id: 3,
       course_name: "Data Structures",
@@ -25,6 +26,7 @@ describe("review catalog mapping", () => {
       id: "21",
       courseId: "3",
       author: "LAST NAME, Firstname M.I",
+      avatarUrl: null,
       studentId: "ID 12X",
       date: "2026-01-01",
       course: "Data Structures",

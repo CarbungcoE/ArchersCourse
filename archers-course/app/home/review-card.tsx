@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ProfileAvatar from "./profile-avatar";
 import { courseHref, reviewHref } from "@/utils/detail-links";
 import type { Review } from "@/data/mock-reviews";
 import { DemoBadge } from "../components/demo-badge";
@@ -14,24 +15,28 @@ const formatDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export function ReviewCard({ review, voted, onVote, linkToReview = true }: {
+export function ReviewCard({ review, voted, onVote, voteCount = review.upvotes, voteDisabled = false, votePending = false, voteTitle, linkToReview = true, fullBody = false }: {
   review: Review;
   voted: boolean;
   onVote?: () => void;
+  voteCount?: number;
+  voteDisabled?: boolean;
+  votePending?: boolean;
+  voteTitle?: string;
   linkToReview?: boolean;
+  fullBody?: boolean;
 }) {
   const titleId = `review-${review.id}`;
-  const voteCount = review.upvotes + Number(voted);
 
   return (
-    <article aria-labelledby={titleId} className={styles.review}
+    <article aria-labelledby={titleId} className={`${styles.review} ${fullBody ? styles.reviewFull : styles.reviewPreview}`}
       data-demo={review.isDemo ? "true" : undefined}>
       {linkToReview && (
         <Link href={reviewHref(review.id)} className={styles.reviewCardLink}
           aria-label={`Read full review: ${review.title}`} />
       )}
       <header className={styles.reviewHeader}>
-        <span className={styles.avatar} aria-hidden="true" />
+        <ProfileAvatar name={review.author} url={review.avatarUrl} />
         <div className={styles.byline}>
           <span className={styles.author} title={review.author}>{review.author}</span>
           <span className={styles.studentId}>{review.studentId}</span>
@@ -66,8 +71,8 @@ export function ReviewCard({ review, voted, onVote, linkToReview = true }: {
 
       <footer className={styles.reviewFooter}>
         {onVote && (
-          <button type="button" className={styles.vote} aria-label={`Upvote ${review.title}, ${voteCount} ${voteCount === 1 ? "vote" : "votes"}`}
-            aria-pressed={voted} onClick={onVote}>
+          <button type="button" className={styles.vote} aria-label={`${voted ? "Remove upvote from" : "Upvote"} ${review.title}, ${voteCount} ${voteCount === 1 ? "vote" : "votes"}`}
+            aria-pressed={voted} aria-busy={votePending} disabled={voteDisabled} title={voteTitle} onClick={onVote}>
             <HomeIcon name="arrowUp" />
             <span>{voteCount} upvotes</span>
           </button>

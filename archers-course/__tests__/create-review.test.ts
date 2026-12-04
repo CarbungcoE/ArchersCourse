@@ -25,12 +25,12 @@ describe("real review submission", () => {
     expect(validateNewReview(input)).toEqual({ courseId: 11, collegeId: 1, title: "Helpful labs", body: "Practice SQL early.", difficulty: 7, tags: ["#SQL", "#Hands-on"] });
     expect(validateNewReview({ ...input, tags: "" }).tags).toEqual([]);
   });
-  it("accepts the full 5,000-character limit including unicode", () => {
-    expect(validateNewReview({ ...input, body: "a".repeat(5000) }).body).toHaveLength(5000);
-    expect([...validateNewReview({ ...input, body: "😀".repeat(5000) }).body]).toHaveLength(5000);
+  it("accepts the full 2,048-character limit including unicode", () => {
+    expect(validateNewReview({ ...input, body: "a".repeat(2048) }).body).toHaveLength(2048);
+    expect([...validateNewReview({ ...input, body: "😀".repeat(2048) }).body]).toHaveLength(2048);
   });
   it("rejects invalid selections, blank or overlong text, and invalid difficulty", () => {
-    for (const patch of [{ courseId: "0" }, { collegeId: "no" }, { title: " " }, { title: "a".repeat(121) }, { body: " " }, { body: "a".repeat(5001) }, { difficulty: "0" }, { difficulty: "11" }, { difficulty: "1.5" }]) {
+    for (const patch of [{ courseId: "0" }, { collegeId: "no" }, { title: " " }, { title: "a".repeat(121) }, { body: " " }, { body: "a".repeat(2049) }, { difficulty: "0" }, { difficulty: "11" }, { difficulty: "1.5" }]) {
       expect(() => validateNewReview({ ...input, ...patch })).toThrow();
     }
   });

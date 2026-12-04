@@ -448,3 +448,48 @@
   .outline, .outline svg { color: var(--accent); }
   .search input::placeholder { color: var(--muted); }
 }
+
+.vote:disabled { cursor: default; opacity: .65; }
+.voteError { position: relative; z-index: 2; margin-block: .75rem; color: var(--difficulty); }
+.voteError button { text-decoration: underline; cursor: pointer; }
+
+/* Feed cards retain a compact preview; individual cards grow with their full text. */
+.reviewPreview .reviewBody {
+  max-block-size: 3lh;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.reviewFull {
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 0;
+  padding: clamp(1rem, 2vw, 2rem);
+  overflow: visible;
+}
+.reviewFull .reviewHeader,
+.reviewFull .reviewHeading,
+.reviewFull .reviewMeta,
+.reviewFull .reviewFooter { flex: none; }
+.reviewFull .reviewHeading { gap: .5rem 1rem; }
+.reviewFull .reviewTitle { overflow-wrap: anywhere; font-size: clamp(1.25rem, 1.6vw, 1.75rem); }
+.reviewFull .reviewBody {
+  display: block;
+  flex: 1;
+  min-block-size: 0;
+  max-block-size: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: .75rem;
+  margin-block-start: 1.5rem;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  white-space: pre-wrap;
+  line-height: 1.65;
+  text-align: start;
+  scrollbar-width: thin;
+}
+.reviewFull .reviewFooter {
+  margin-block-start: 1.25rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+}

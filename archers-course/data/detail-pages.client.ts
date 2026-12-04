@@ -2,7 +2,7 @@ import { createClient } from "@/utils/supabase/client";
 import { mapReviewCatalogRow } from "./review-catalog";
 import { mapCourseCatalogRow } from "./course-catalog";
 
-const reviewColumns = "id, author_name, student_id, course_id, course_name, course_type, review_title, review_body, review_date, review_tags, review_difficulty, review_upvotes, is_demo";
+const reviewColumns = "id, author_name, student_id, course_id, course_name, course_type, review_title, review_body, review_date, review_tags, review_difficulty, review_upvotes, is_demo, author_avatar_url";
 const courseColumns = "id, course_name, course_code, college_name, course_desc, course_rev_tot, is_demo";
 
 export async function loadReviewDetail(id: string) {

@@ -7,7 +7,7 @@ grant usage on schema auth to authenticated;
 grant execute on function auth.uid() to authenticated;
 
 insert into auth.users (id, email, raw_user_meta_data) values
-('10000000-0000-4000-8000-000000000001', 'review-test-a@dlsu.edu.ph', '{"full_name":"Review Test A","year_level":124}'),
+('10000000-0000-4000-8000-000000000001', 'review-test-a@dlsu.edu.ph', '{"full_name":"Review Test A","year_level":124,"picture":"https://lh3.googleusercontent.com/test-avatar"}'),
 ('10000000-0000-4000-8000-000000000002', 'review-test-b@dlsu.edu.ph', '{"full_name":"Review Test B"}');
 
 set local role authenticated;
@@ -20,9 +20,9 @@ declare
 begin
   select id into strict selected_course from public.courses order by id limit 1;
   insert into public.reviews (user_id, course_id, review_title, review_body, review_difficulty)
-  values (auth.uid(), selected_course, 'SQL integration test', repeat('a', 5000), 7)
+  values (auth.uid(), selected_course, 'SQL integration test', repeat('a', 2048), 7)
   returning id into saved_review;
-  if not exists (select 1 from public.review_catalog where id = saved_review and author_name = 'Review Test A' and student_id = 'ID 124' and char_length(review_body) = 5000 and not is_demo) then
+  if not exists (select 1 from public.review_catalog where id = saved_review and author_name = 'Review Test A' and student_id = 'ID 124' and author_avatar_url = 'https://lh3.googleusercontent.com/test-avatar' and char_length(review_body) = 2048 and not is_demo) then
     raise exception 'Saved review is missing from the catalog or has incorrect author/body';
   end if;
   begin
@@ -32,7 +32,7 @@ begin
   exception when unique_violation then null;
   end;
   begin
-    update public.reviews set review_body = repeat('a', 5001) where id = saved_review;
+    update public.reviews set review_body = repeat('a', 2049) where id = saved_review;
     raise exception 'Overlong body unexpectedly accepted';
   exception when check_violation then null;
   end;
