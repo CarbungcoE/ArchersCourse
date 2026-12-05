@@ -9,7 +9,7 @@ import { profileSubtitle, type ProfileDetails } from "@/data/profile-details.cli
 import HomeFeed from "./home-feed";
 import ProfileCompletion from "./profile-completion";
 import { getHomeRole, type HomePage, type HomeRoleState } from "./home-role";
-
+// commentt
 export default function HomeAccount({
   reviews,
   allowAnonymousPreview,
