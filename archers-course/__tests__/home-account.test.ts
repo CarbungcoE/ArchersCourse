@@ -18,6 +18,10 @@ describe("HomeAccount initial role rendering", () => {
     expect(renderHomeAccount("admin")).toContain("Admin Management");
   });
 
+  it("links admin management to the admin page", () => {
+    expect(renderHomeAccount("admin")).toMatch(/<a[^>]*href="\/admin"[^>]*>.*?Admin Management/);
+  });
+
   it("keeps admin management out of the initial markup for a regular user", () => {
     expect(renderHomeAccount("user")).not.toContain("Admin Management");
   });

@@ -110,6 +110,7 @@ export type Database = {
           course_name: string;
           course_code: string;
           request_proof: string;
+          course_info: string;
           created_at: string;
         };
         Insert: {
@@ -121,6 +122,7 @@ export type Database = {
           course_name: string;
           course_code: string;
           request_proof: string;
+          course_info?: string;
           created_at?: string;
         };
         Update: {
@@ -132,6 +134,7 @@ export type Database = {
           course_name?: string;
           course_code?: string;
           request_proof?: string;
+          course_info?: string;
           created_at?: string;
         };
         Relationships: [
@@ -292,6 +295,24 @@ export type Database = {
         Returns: { review_id: number; upvotes: number; voted: boolean; can_vote: boolean }[];
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      list_admin_accounts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          email: string | null;
+          display_name: string | null;
+          is_admin: boolean;
+          created_at: string;
+        }[];
+      };
+      review_course_request: {
+        Args: { request_id: number; approve: boolean };
+        Returns: undefined;
+      };
+      set_account_admin: {
+        Args: { target_user_id: string; make_admin: boolean };
+        Returns: undefined;
+      };
     };
     Enums: {
       course_request_status: "Pending" | "Approved" | "Denied";
