@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { loadReviewCatalog } from "../data/reviews.client";
+import { deleteReview, loadMyReviews, loadReviewCatalog } from "../data/reviews.client";
 
 const { createClient, from } = vi.hoisted(() => ({ createClient: vi.fn(), from: vi.fn() }));
 vi.mock("@/utils/supabase/client", () => ({ createClient }));
@@ -23,4 +23,21 @@ describe("live home reviews", () => {
     from.mockReturnValue({ select: () => ({ order: () => ({ order: async () => ({ data: null, error: { message: "Offline" } }) }) }) });
     await expect(loadReviewCatalog()).rejects.toThrow("Unable to load reviews");
   });
+});
+
+it("filters My Reviews by author before fetching a page", async () => {
+  const query = { eq: vi.fn(), order: vi.fn(), range: vi.fn() };
+  query.eq.mockReturnValue(query);
+  query.order.mockReturnValue(query);
+  query.range.mockResolvedValue({ data: [], error: null });
+  from.mockReturnValue({ select: () => query });
+  expect(await loadMyReviews("signed-in-id")).toEqual([]);
+  expect(query.eq).toHaveBeenCalledWith("author_id", "signed-in-id");
+  expect(query.range).toHaveBeenCalledWith(0, 99);
+});
+
+it("reports a deletion blocked by database permissions", async () => {
+  const maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null });
+  from.mockReturnValue({ delete: () => ({ eq: () => ({ select: () => ({ maybeSingle }) }) }) });
+  await expect(deleteReview("42")).rejects.toThrow("Unable to delete");
 });

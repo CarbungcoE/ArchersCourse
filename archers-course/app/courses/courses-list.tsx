@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { courseHref } from "@/utils/detail-links";
 import { filterCourses, type Course } from "@/data/mock-courses";
 import { DemoBadge } from "../components/demo-badge";
 import { HomeIcon } from "../home/home-controls";
@@ -18,7 +19,7 @@ export default function CoursesList({ courses: allCourses }: { courses: readonly
         <ol className={styles.courseList}>
           {courses.map((course) => (
             <li key={course.id}>
-              <Link href={`/courses/${encodeURIComponent(course.id)}`} className={styles.courseCard}
+              <Link href={courseHref(course.id)} className={styles.courseCard}
                 data-demo={course.isDemo ? "true" : undefined}
                 aria-label={`View reviews for ${course.code}${course.isDemo ? ", Demo" : ""}`}>
                 <span className={styles.courseDetails}>

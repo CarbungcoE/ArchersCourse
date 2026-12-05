@@ -2,24 +2,14 @@ import { mockCourses, type Course } from "@/data/mock-courses";
 import { mockReviews } from "@/data/mock-reviews";
 import { isPagesBuild } from "@/utils/deployment";
 import { createClient } from "@/utils/supabase/server";
-import { mapCourseCatalogRow } from "./course-catalog";
+import { fetchCourseCatalog, mapCourseCatalogRow } from "./course-catalog";
 
 export async function getCourseCatalog(): Promise<Course[]> {
   if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     return [...mockCourses];
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("course_catalog")
-    .select("id, course_name, course_code, college_name, course_desc, course_rev_tot, is_demo")
-    .order("course_code");
-
-  if (error) {
-    throw new Error(`Failed to load the course catalog: ${error.message}`);
-  }
-
-  return data.map(mapCourseCatalogRow);
+  return fetchCourseCatalog(await createClient());
 }
 
 export async function getCourseByIdentifier(identifier: string): Promise<Course | null> {

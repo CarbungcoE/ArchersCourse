@@ -1,7 +1,7 @@
 import { mockReviews, type Review } from "@/data/mock-reviews";
 import { createClient } from "@/utils/supabase/server";
 import { isPagesBuild } from "@/utils/deployment";
-import { mapReviewCatalogRow } from "./review-catalog";
+import { mapReviewCatalogRow, reviewColumns } from "./review-catalog";
 
 export async function getReviewCatalog(): Promise<readonly Review[]> {
   if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
@@ -11,7 +11,7 @@ export async function getReviewCatalog(): Promise<readonly Review[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("review_catalog")
-    .select("id, author_name, student_id, course_id, course_name, course_type, review_title, review_body, review_date, review_tags, review_difficulty, review_upvotes, is_demo")
+    .select(reviewColumns)
     .order("review_date", { ascending: false })
     .order("id", { ascending: false });
 
@@ -35,7 +35,7 @@ export async function getReviewsForCourse(courseId: string): Promise<readonly Re
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("review_catalog")
-    .select("id, author_name, student_id, course_id, course_name, course_type, review_title, review_body, review_date, review_tags, review_difficulty, review_upvotes, is_demo")
+    .select(reviewColumns)
     .eq("course_id", numericCourseId)
     .order("review_date", { ascending: false })
     .order("id", { ascending: false });
@@ -59,7 +59,7 @@ export async function getReviewByIdentifier(identifier: string): Promise<Review 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("review_catalog")
-    .select("id, author_name, student_id, course_id, course_name, course_type, review_title, review_body, review_date, review_tags, review_difficulty, review_upvotes, is_demo")
+    .select(reviewColumns)
     .eq("id", reviewId)
     .maybeSingle();
 

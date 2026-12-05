@@ -76,7 +76,7 @@ Google's Auth metadata; the account menu continues to display the verified OAuth
 
 Apply `supabase/migrations/20261130170000_enable_review_submission.sql` after the
 previous migrations before enabling review submission in the shared Supabase project.
-It enforces one real review per user/course and a 5,000-character body limit. If
+It enforces one real review per user/course and a 2,048-character body limit. If
 existing real duplicates are found, the transaction fails without deleting data;
 resolve those records explicitly and rerun it. Seeded demo reviews remain separate.
 
@@ -88,3 +88,30 @@ added. A successful save navigates to `/home/`, where the browser loads the late
 Submission errors preserve the form, including a clear message for duplicate reviews.
 Manual smoke check: complete a profile, submit a review, confirm it appears on home,
 then attempt a second review of the same course and confirm it is rejected.
+
+### Review author photos
+
+Apply `20261203120000_show_review_author_avatars.sql` after the preceding migrations
+before deploying the author-photo frontend. It appends `author_avatar_url` to the
+restricted `review_catalog` view, reading only the photo URL from Auth metadata.
+It does not grant clients access to the Auth users table. Existing and new real
+reviews use their author's current metadata photo; fictional demo authors keep
+initials. The sidebar and reviews use initials if a photo is missing or fails to load.
+
+### Saved upvotes
+
+Apply `20261204140000_enable_review_upvotes.sql` after the preceding migrations.
+The authenticated RPCs return aggregate counts and only the calling user's vote
+state. Setting a desired state is idempotent, preventing retries from duplicating
+votes. The existing rule against voting on one's own review remains enforced.
+Home, course and review detail pages batch-load saved vote states and use the
+server's returned total. Demo starting totals are preserved. Vote failures do not
+change the displayed count; users can retry. No realtime subscription is added.
+
+### Review length and display
+
+Apply `20261204150000_limit_review_body_to_2048.sql` to enforce the current
+2,048-character limit on new and edited reviews. Existing longer reviews are
+preserved using a NOT VALID check constraint; no saved text is truncated.
+Feed/course cards show three-line previews. Individual review pages show the
+full text in a full-width card that grows vertically with its content.

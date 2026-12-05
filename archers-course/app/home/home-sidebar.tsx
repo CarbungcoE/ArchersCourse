@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import ProfileAvatar from "./profile-avatar";
 import { HomeIcon, HomePopover, type HomeIconName } from "./home-controls";
 import type { AccountPresentation } from "./account-presentation";
 import type { HomePage, HomeRoleState } from "./home-role";
@@ -7,6 +7,7 @@ import styles from "./home.module.css";
 
 const navigation: readonly { label: string; icon: HomeIconName; href: string; page: HomePage }[] = [
   { label: "Courses", icon: "book", href: "/courses", page: "courses" },
+  { label: "My Reviews", icon: "pencil", href: "/my-reviews", page: "my-reviews" },
   { label: "Add a Course", icon: "plus", href: "/courses/add-course", page: "add-course" },
 ];
 
@@ -57,17 +58,10 @@ export function HomeSidebar({ role, onNavigate, activePage, account, onSignOut, 
           triggerClassName={styles.profileTrigger}
           trigger={
             <>
-              <span className={styles.avatar} aria-hidden="true">
-                {account?.avatarUrl ? (
-                  <Image src={account.avatarUrl} alt="" width={52} height={52} unoptimized className={styles.avatarImage} />
-                ) : (
-                  <span className={styles.avatarFallback}>
-                    {(account?.displayName ?? "A").split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("")}
-                  </span>
-                )}
-              </span>
-              <span className={styles.profileName} title={account?.displayName ?? "Account"}>
-                {account?.displayName ?? "Account"}
+              <ProfileAvatar name={account?.displayName ?? "Account"} url={account?.avatarUrl} />
+              <span className={styles.profileText}>
+                <span className={styles.profileName} title={account?.displayName ?? "Account"}>{account?.displayName ?? "Account"}</span>
+                {account?.subtitle && <span className={styles.profileSubtitle}>{account.subtitle}</span>}
               </span>
               <HomeIcon name="chevron" className={styles.profileChevron} />
             </>

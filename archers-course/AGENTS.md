@@ -42,3 +42,11 @@ This project is a Next.js 16 app using the App Router, React 19, TypeScript, and
 - Read the closest relevant files before editing (for example `app/page.tsx`, `app/layout.tsx`, and configs near the affected area).
 - If you need to change routes, layout, or metadata, keep the App Router structure intact and update any impacted tests.
 - Avoid rewriting generated starter code unless the task clearly requires it.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

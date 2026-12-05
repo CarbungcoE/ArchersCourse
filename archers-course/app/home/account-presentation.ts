@@ -1,5 +1,8 @@
+import { secureAvatarUrl } from "@/utils/avatar";
+
 export type AccountPresentation = {
   displayName: string;
+  subtitle?: string;
   email: string | null;
   avatarUrl: string | null;
 };
@@ -17,17 +20,6 @@ function metadataText(metadata: Record<string, unknown>, ...keys: string[]): str
   return null;
 }
 
-function secureAvatarUrl(value: string | null): string | null {
-  if (!value) return null;
-
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.toString() : null;
-  } catch {
-    return null;
-  }
-}
-
 export function getAccountPresentation(account: AuthAccount): AccountPresentation {
   const metadata = account.user_metadata ?? {};
   const fullName = metadataText(metadata, "full_name", "name", "display_name")
@@ -39,6 +31,6 @@ export function getAccountPresentation(account: AuthAccount): AccountPresentatio
   return {
     displayName: fullName || email || "Account",
     email,
-    avatarUrl: secureAvatarUrl(metadataText(metadata, "avatar_url", "picture", "avatar")),
+    avatarUrl: ["avatar_url", "picture", "avatar"].map((key) => secureAvatarUrl(metadataText(metadata, key))).find(Boolean) ?? null,
   };
 }

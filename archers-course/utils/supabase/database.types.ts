@@ -156,6 +156,7 @@ export type Database = {
       };
       reviews: {
         Row: {
+          is_demo: boolean;
           id: number;
           user_id: string;
           course_id: number;
@@ -267,6 +268,8 @@ export type Database = {
         Row: {
           id: number | null;
           author_name: string | null;
+          author_avatar_url: string | null;
+          author_id: string | null;
           student_id: string | null;
           course_id: number | null;
           course_name: string | null;
@@ -283,6 +286,14 @@ export type Database = {
       };
     };
     Functions: {
+      get_review_vote_states: {
+        Args: { p_review_ids: number[] };
+        Returns: { review_id: number; upvotes: number; voted: boolean; can_vote: boolean }[];
+      };
+      set_review_vote: {
+        Args: { p_review_id: number; p_upvoted: boolean };
+        Returns: { review_id: number; upvotes: number; voted: boolean; can_vote: boolean }[];
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       list_admin_accounts: {
         Args: Record<PropertyKey, never>;

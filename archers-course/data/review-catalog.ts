@@ -1,5 +1,8 @@
+import { secureAvatarUrl } from "@/utils/avatar";
 import type { Database } from "@/utils/supabase/database.types";
 import type { Review } from "./mock-reviews";
+
+export const reviewColumns = "id, author_name, student_id, course_id, course_name, course_type, review_title, review_body, review_date, review_tags, review_difficulty, review_upvotes, is_demo, author_avatar_url, author_id";
 
 type ReviewCatalogRow = Database["public"]["Views"]["review_catalog"]["Row"];
 
@@ -26,6 +29,8 @@ export function mapReviewCatalogRow(row: ReviewCatalogRow): Review {
     id: String(row.id),
     courseId: String(row.course_id),
     author: row.author_name,
+    authorId: row.author_id,
+    avatarUrl: secureAvatarUrl(row.author_avatar_url),
     studentId: row.student_id,
     date: row.review_date,
     course: row.course_name,

@@ -13,6 +13,7 @@ import DifficultySelect from "./difficulty-select";
 export default function NewReviewForm() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
+  const [reviewBody, setReviewBody] = useState("");
   const submitting = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [courses, setCourses] = useState<ReviewCourseOption[]>([]);
@@ -114,7 +115,10 @@ export default function NewReviewForm() {
 
         <label className={`${styles.field} ${styles.fullField}`}>
           <span>Review</span>
-          <textarea maxLength={5000} readOnly={saving} name="review" placeholder="What do you wanna let others know?" required />
+          <textarea maxLength={2048} readOnly={saving} name="review" value={reviewBody}
+            onChange={(event) => setReviewBody(event.target.value)} aria-describedby="review-body-count"
+            placeholder="What do you wanna let others know?" required />
+          <span id="review-body-count" className={styles.characterCount}>{reviewBody.length.toLocaleString("en-US")} / 2,048 characters</span>
         </label>
         <label className={`${styles.field} ${styles.fullField}`}>
           <span>Tags</span>
