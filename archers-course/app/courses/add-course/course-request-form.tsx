@@ -5,7 +5,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { College } from "@/data/profile-details.client";
 import { createClient } from "@/utils/supabase/client";
 import { HomeIcon } from "../../home/home-controls";
-import { readCourseRequest } from "./course-request";
+import {
+  mapMyCourseRequestRow, myRequestColumns, readCourseRequest, statusDescriptions, type MyCourseRequest,
+} from "./course-request";
 import styles from "../courses.module.css";
 
 type Notice = { text: string; isError: boolean };
@@ -16,6 +18,7 @@ export default function CourseRequestForm() {
   const [colleges, setColleges] = useState<readonly College[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [myRequests, setMyRequests] = useState<readonly MyCourseRequest[] | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -27,6 +30,18 @@ export default function CourseRequestForm() {
       if (error) setNotice({ text: "Unable to load colleges. Please reload the page.", isError: true });
       else setColleges(data);
     });
+
+    (async () => {
+      const { data: claims } = await supabase.auth.getClaims();
+      const userId = claims?.claims.sub;
+      if (!userId) return;
+      // Admins can read every request, so filter to this user's own.
+      const { data, error } = await supabase.from("course_requests").select(myRequestColumns)
+        .eq("user_id", userId).order("created_at", { ascending: false });
+      if (!active) return;
+      if (error) console.error("Unable to load your course requests.", error);
+      setMyRequests(error ? null : data.map(mapMyCourseRequestRow));
+    })().catch((error: unknown) => console.error("Unable to load your course requests.", error));
 
     return () => { active = false; };
   }, []);
@@ -50,10 +65,10 @@ export default function CourseRequestForm() {
         return;
       }
 
-      const { error } = await supabase.from("course_requests").insert({
+      const { data, error } = await supabase.from("course_requests").insert({
         user_id: userId,
         ...readCourseRequest(new FormData(form)),
-      });
+      }).select(myRequestColumns).single();
       if (error) {
         console.error("Unable to submit course request.", error);
         setNotice({ text: "Unable to submit the request. Please check the details and try again.", isError: true });
@@ -61,6 +76,7 @@ export default function CourseRequestForm() {
       }
 
       form.reset();
+      setMyRequests((current) => [mapMyCourseRequestRow(data), ...(current ?? [])]);
       setNotice({ text: "Request submitted. An admin will review it before the course is added.", isError: false });
     } catch (error) {
       console.error("Unable to submit course request.", error);
@@ -117,6 +133,24 @@ export default function CourseRequestForm() {
           </p>
         )}
       </form>
+
+      {myRequests && myRequests.length > 0 && (
+        <section className={styles.myRequests} aria-labelledby="my-requests-heading">
+          <h2 id="my-requests-heading" className={styles.myRequestsTitle}>Your Requests</h2>
+          <ul className={styles.courseList}>
+            {myRequests.map((request) => (
+              <li key={request.id} className={styles.requestCard}>
+                <span className={styles.courseDetails}>
+                  <span className={styles.requestTitle}>{request.code} · {request.name}</span>
+                  <span className={styles.requestMeta}>{request.college} · Requested {request.requestedOn}</span>
+                  <span className={styles.requestMeta}>{statusDescriptions[request.status]}</span>
+                </span>
+                <span className={`${styles.requestStatus} ${styles[`status${request.status}`]}`}>{request.status}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </section>
   );
 }

@@ -99,7 +99,7 @@ export default function CourseRequestReview() {
             <li key={request.id} className={styles.accountCard}>
               <span className={styles.accountDetails}>
                 <span className={styles.accountName}>{request.code} · {request.name}</span>
-                <span className={styles.accountEmail}>{request.college} · Requested {request.requestedOn}</span>
+                <span className={styles.accountEmail}>{request.college} · Requested by {request.requestedBy} on {request.requestedOn}</span>
                 {request.info && <span className={styles.requestInfo}>{request.info}</span>}
                 {request.proofUrl
                   ? <a className={styles.proofLink} href={request.proofUrl} target="_blank" rel="noopener noreferrer">View proof</a>
