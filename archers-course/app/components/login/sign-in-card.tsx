@@ -68,7 +68,7 @@ export default function SignInCard() {
       </button>
       <Image src={`${basePath}/login/divider.svg`} width={479} height={1} alt="" className="sign-in-divider mt-[3.5rem] h-px w-full" />
       <p className="sign-in-note mt-[3.0625rem] text-sm leading-[1.21] text-muted">
-        Supabase must have the Before User Created email hook enabled to enforce this rule server-side.
+        Use your school-provided DLSU Google account<br className="block" /> to access ArchersCourse.
       </p>
     </section>
   );
