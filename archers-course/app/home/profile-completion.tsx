@@ -51,9 +51,8 @@ export default function ProfileCompletion({ userId, signOut, signOutError, onPro
 
   return (
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="profile-completion-title"
-      aria-describedby="profile-completion-description" onCancel={(event) => event.preventDefault()}>
+      onCancel={(event) => event.preventDefault()}>
       <h2 id="profile-completion-title">Complete your profile</h2>
-      <p id="profile-completion-description">Tell us a little about your studies to get started.</p>
       {signOutError && <p className={styles.error} role="alert">{signOutError}</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
       {status === "error" ? (
@@ -66,13 +65,13 @@ export default function ProfileCompletion({ userId, signOut, signOutError, onPro
               <option value="" disabled>Select your college</option>
               {colleges.map((college) => <option key={college.id} value={college.id}>{college.college_name}</option>)}
             </select>
-            <label htmlFor="profile-degree">Degree</label>
+            <label htmlFor="profile-degree">Course</label>
             <input id="profile-degree" required maxLength={50} value={input.degree}
               placeholder="BS Computer Science Major in Software Technology"
               onChange={(event) => setInput({ ...input, degree: event.target.value })} />
-            <label htmlFor="profile-year">Year level</label>
-            <input id="profile-year" type="text" inputMode="numeric" pattern="[0-9]+" required
-              placeholder="123, 124, 1xx" value={input.yearLevel}
+            <label htmlFor="profile-year">Batch ID Number</label>
+            <input id="profile-year" type="text" inputMode="numeric" pattern="[0-9]{3}" maxLength={3} required
+              placeholder="123, 124" title="Enter a three-digit batch ID number." value={input.yearLevel}
               onChange={(event) => setInput({ ...input, yearLevel: event.target.value })} />
             <button className={styles.primary} type="submit">{saving ? "Saving…" : "Save and continue"}</button>
           </fieldset>

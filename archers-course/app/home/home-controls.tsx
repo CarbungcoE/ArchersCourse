@@ -3,6 +3,7 @@ import styles from "./home.module.css";
 
 const icons = {
   home: <path d="m3 10 9-7 9 7v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z M9 21v-9h6v9" />,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   pencil: <path d="m4 16 11.5-11.5a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L8 20H4z M14 6l4 4" />,
   reply: <path d="m9 5-6 6 6 6m-6-6h11a5 5 0 0 1 5 5v3" />,

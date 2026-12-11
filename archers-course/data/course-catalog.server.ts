@@ -3,6 +3,7 @@ import { mockReviews } from "@/data/mock-reviews";
 import { isPagesBuild } from "@/utils/deployment";
 import { createClient } from "@/utils/supabase/server";
 import { fetchCourseCatalog, mapCourseCatalogRow } from "./course-catalog";
+import { loadCourseLinks, type CourseLinks } from "./course-links";
 
 export async function getCourseCatalog(): Promise<Course[]> {
   if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
@@ -44,4 +45,11 @@ export async function getCourseByIdentifier(identifier: string): Promise<Course 
   }
 
   return result.data ? mapCourseCatalogRow(result.data) : null;
+}
+
+export async function getCourseLinks(courseId: string): Promise<CourseLinks> {
+  if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return { prerequisites: [], requiredFor: [] };
+  }
+  return loadCourseLinks(await createClient(), courseId);
 }

@@ -34,9 +34,9 @@ describe("admin course requests", () => {
   it("maps a request row with its college", () => {
     expect(mapCourseRequestRow({
       id: 7, course_code: "GEARTAP", course_name: "Gear", course_info: "",
-      request_proof: "javascript:x", request_date: "2026-11-30", colleges: null, user_profiles: null,
+        college_id: 1, request_proof: "javascript:x", request_date: "2026-11-30", colleges: null, user_profiles: null,
     })).toEqual({
-      id: 7, code: "GEARTAP", name: "Gear", info: "", proofUrl: null,
+      id: 7, code: "GEARTAP", name: "Gear", collegeId: 1, info: "", proofUrl: null,
       college: "Unknown college", requestedBy: "Unknown student", requestedOn: "2026-11-30",
     });
   });
@@ -44,7 +44,7 @@ describe("admin course requests", () => {
   it("shows who submitted the request", () => {
     expect(mapCourseRequestRow({
       id: 1, course_code: "X", course_name: "X", course_info: "", request_proof: "https://e.com",
-      request_date: "2026-11-30", colleges: { college_name: "CCS" }, user_profiles: { full_name: " Ana Cruz " },
+        college_id: 2, request_date: "2026-11-30", colleges: { college_name: "CCS" }, user_profiles: { full_name: " Ana Cruz " },
     }).requestedBy).toBe("Ana Cruz");
   });
 
@@ -57,10 +57,12 @@ describe("admin course requests", () => {
 describe("student's own course requests", () => {
   it("maps the request with its status and college", () => {
     expect(mapMyCourseRequestRow({
-      id: 3, course_code: "CSSWENG", course_name: "Software Engineering", request_date: "2026-11-30",
+      id: 3, course_code: "CSSWENG", course_name: "Software Engineering", college_id: 1,
+      course_info: "Core course", request_proof: "https://example.com/proof", request_date: "2026-11-30",
       approval_status: "Denied", colleges: { college_name: "College of Computer Studies" },
     })).toEqual({
-      id: 3, code: "CSSWENG", name: "Software Engineering", college: "College of Computer Studies",
+      id: 3, code: "CSSWENG", name: "Software Engineering", collegeId: 1,
+      college: "College of Computer Studies", information: "Core course", proof: "https://example.com/proof",
       requestedOn: "2026-11-30", status: "Denied",
     });
   });

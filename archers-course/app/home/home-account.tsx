@@ -8,8 +8,8 @@ import { getAccountPresentation, type AccountPresentation } from "./account-pres
 import { profileSubtitle, type ProfileDetails } from "@/data/profile-details.client";
 import HomeFeed from "./home-feed";
 import ProfileCompletion from "./profile-completion";
+import { ProfileUpdaterContext } from "./profile-updater";
 import { getHomeRole, type HomePage, type HomeRoleState } from "./home-role";
-// remove comment
 export default function HomeAccount({
   reviews,
   allowAnonymousPreview,
@@ -135,12 +135,14 @@ export default function HomeAccount({
 
   return (
     <>
-      <HomeFeed key={`feed-${profileUserId ?? "signed-out"}`} reviews={reviews} userId={profileUserId} role={role} activePage={activePage}
-        account={account && sidebarProfile && sidebarProfile.userId === profileUserId ? { ...account, subtitle: sidebarProfile.subtitle } : account}
-        signOut={signOut} signOutError={signOutError}>
-        {children}
-      </HomeFeed>
-      {profileUserId && <ProfileCompletion key={`profile-${profileUserId}`} userId={profileUserId} onProfile={updateSidebarProfile} signOut={signOut} signOutError={signOutError} />}
+      <ProfileUpdaterContext.Provider value={updateSidebarProfile}>
+        <HomeFeed key={`feed-${profileUserId ?? "signed-out"}`} reviews={reviews} userId={profileUserId} role={role} activePage={activePage}
+          account={account && sidebarProfile && sidebarProfile.userId === profileUserId ? { ...account, subtitle: sidebarProfile.subtitle } : account}
+          signOut={signOut} signOutError={signOutError}>
+          {children}
+        </HomeFeed>
+        {profileUserId && <ProfileCompletion key={`profile-${profileUserId}`} userId={profileUserId} onProfile={updateSidebarProfile} signOut={signOut} signOutError={signOutError} />}
+      </ProfileUpdaterContext.Provider>
     </>
   );
 }

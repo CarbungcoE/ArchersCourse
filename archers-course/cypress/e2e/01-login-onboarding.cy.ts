@@ -51,8 +51,8 @@ describe("Login & Onboarding Modal", () => {
     cy.get("dialog[open]").should("be.visible").within(() => {
       cy.contains("h2", /complete your profile/i).should("be.visible");
       cy.contains("label", "College").should("be.visible");
-      cy.contains("label", "Degree").should("be.visible");
-      cy.contains("label", "Year level").should("be.visible");
+      cy.contains("label", "Course").should("be.visible");
+      cy.contains("label", "Batch ID Number").should("be.visible");
       cy.contains("button", /save and continue/i).should("be.visible");
       cy.contains("button", /sign out/i).should("be.visible");
     });
@@ -131,19 +131,19 @@ describe("Login & Onboarding Modal", () => {
       const select = $el[0] as HTMLSelectElement;
       expect(select.validity.valueMissing).to.equal(true);
     });
-    getFieldByLabel("Degree").should(($el) => {
+    getFieldByLabel("Course").should(($el) => {
       const input = $el[0] as HTMLInputElement;
       expect(input.validity.valueMissing).to.equal(true);
     });
-    getFieldByLabel("Year level").should(($el) => {
+    getFieldByLabel("Batch ID Number").should(($el) => {
       const input = $el[0] as HTMLInputElement;
       expect(input.validity.valueMissing).to.equal(true);
     });
 
     // Blank whitespace degree passes native required check and triggers client-side alert error.
-    getFieldByLabel("College").select("College of Computer Studies");
-    getFieldByLabel("Degree").clear().type("   ");
-    getFieldByLabel("Year level").clear().type("123");
+    getFieldByLabel("College").select("CCS");
+    getFieldByLabel("Course").clear().type("   ");
+    getFieldByLabel("Batch ID Number").clear().type("123");
 
     cy.get("dialog[open]")
       .contains("button", /save and continue/i)
@@ -174,10 +174,10 @@ describe("Login & Onboarding Modal", () => {
     cy.wait("@getUserProfile");
     cy.wait("@getColleges");
 
-    getFieldByLabel("College").select("College of Computer Studies");
-    getFieldByLabel("Degree").clear().type("BS Computer Science");
-    // "0" passes HTML5 pattern="[0-9]+" and triggers validateProfileDetails's isValidYearLevel check.
-    getFieldByLabel("Year level").clear().type("0");
+    getFieldByLabel("College").select("CCS");
+    getFieldByLabel("Course").clear().type("BS Computer Science");
+    // Three zeroes satisfy the input pattern but are not a three-digit integer value.
+    getFieldByLabel("Batch ID Number").clear().type("000");
 
     cy.get("dialog[open]")
       .contains("button", /save and continue/i)
@@ -185,7 +185,7 @@ describe("Login & Onboarding Modal", () => {
 
     cy.get('dialog[open] [role="alert"]')
       .should("be.visible")
-      .and("contain.text", "Enter a valid year level using digits, for example 123 or 124.");
+      .and("contain.text", "Enter a three-digit batch ID number, for example 123 or 124.");
 
     cy.get("@saveProfilePatch.all").should("have.length", 0);
     cy.get("@saveProfilePost.all").should("have.length", 0);
