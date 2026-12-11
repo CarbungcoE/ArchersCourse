@@ -306,7 +306,7 @@ export type Database = {
         }[];
       };
       review_course_request: {
-        Args: { request_id: number; approve: boolean };
+        Args: { request_id: number; approve: boolean; prerequisite_course_ids: number[] };
         Returns: undefined;
       };
       set_account_admin: {

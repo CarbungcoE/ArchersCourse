@@ -16,17 +16,24 @@ export type MyCourseRequest = {
   id: number;
   code: string;
   name: string;
+  collegeId: number;
   college: string;
+  information: string;
+  proof: string;
   requestedOn: string;
   status: RequestStatus;
 };
 
-export const myRequestColumns = "id, course_code, course_name, request_date, approval_status, colleges(college_name)";
+export const myRequestColumns =
+  "id, course_code, course_name, college_id, course_info, request_proof, request_date, approval_status, colleges(college_name)";
 
 export function mapMyCourseRequestRow(row: {
   id: number;
   course_code: string;
   course_name: string;
+  college_id: number;
+  course_info: string;
+  request_proof: string;
   request_date: string;
   approval_status: RequestStatus;
   colleges: { college_name: string } | null;
@@ -35,7 +42,10 @@ export function mapMyCourseRequestRow(row: {
     id: row.id,
     code: row.course_code,
     name: row.course_name,
+    collegeId: row.college_id,
     college: row.colleges?.college_name ?? "Unknown college",
+    information: row.course_info,
+    proof: row.request_proof,
     requestedOn: row.request_date,
     status: row.approval_status,
   };

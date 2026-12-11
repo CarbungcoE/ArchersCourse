@@ -69,6 +69,12 @@ export const DEFAULT_MOCK_PROFILE: MockProfile = {
 export const DEFAULT_MOCK_COLLEGES: MockCollege[] = [
   { id: 1, college_name: "College of Computer Studies" },
   { id: 2, college_name: "Gokongwei College of Engineering" },
+  { id: 3, college_name: "Br. Andrew Gonzalez FSC College of Education" },
+  { id: 4, college_name: "Tanada-Diokno School of Law" },
+  { id: 5, college_name: "College of Liberal Arts" },
+  { id: 6, college_name: "College of Science" },
+  { id: 7, college_name: "Ramon V. del Rosario College of Business" },
+  { id: 8, college_name: "School of Economics" },
 ];
 
 export function toBase64Url(value: string): string {

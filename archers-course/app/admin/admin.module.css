@@ -168,5 +168,61 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.625rem;
+}
+
+.requestActions {
+  display: grid;
+  flex: 1 1 16rem;
+  justify-items: end;
+  gap: 0.75rem;
+}
+
+.prerequisiteOptions {
+  display: grid;
+  justify-items: start;
+  gap: 0.375rem;
+  inline-size: min(100%, 24rem);
+  max-block-size: 10rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--divider);
+  border-radius: 0.5rem;
+}
+
+.prerequisiteOptions legend {
+  padding-inline: 0.25rem;
+  color: var(--secondary);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-medium);
+}
+
+.prerequisiteOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--foreground);
+  font-size: var(--text-meta);
+}
+
+.prerequisiteOption input {
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.prerequisiteOptions:disabled {
+  opacity: 0.65;
+}
+
+@media (max-width: 47.9375rem) {
+  .requestActions {
+    flex-basis: 100%;
+    justify-items: stretch;
+  }
+
+  .prerequisiteOptions {
+    inline-size: 100%;
+  }
 }

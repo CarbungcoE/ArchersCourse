@@ -7,6 +7,7 @@ import styles from "./home.module.css";
 
 const navigation: readonly { label: string; icon: HomeIconName; href: string; page: HomePage }[] = [
   { label: "Courses", icon: "book", href: "/courses", page: "courses" },
+  { label: "Profile", icon: "user", href: "/profile", page: "profile" },
   { label: "My Reviews", icon: "pencil", href: "/my-reviews", page: "my-reviews" },
   { label: "Add a Course", icon: "plus", href: "/courses/add-course", page: "add-course" },
 ];

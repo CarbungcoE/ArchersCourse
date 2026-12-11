@@ -94,7 +94,44 @@ describe("Add Course Page", () => {
     cy.contains("Pending").scrollIntoView().should("be.visible");
   });
 
-  it("5-2: redirects to /courses without submitting when Cancel is clicked", () => {
+  it("5-2: lets the owner update the description of a pending request", () => {
+    const request = {
+      id: 21,
+      course_code: "CSNETWK",
+      course_name: "Computer Networks",
+      college_id: 1,
+      course_info: "Original description",
+      request_proof: "https://drive.google.com/file/d/network-outline",
+      request_date: "2026-12-11",
+      approval_status: "Pending",
+      colleges: { college_name: "College of Computer Studies" },
+    };
+    cy.intercept("GET", "**/rest/v1/course_requests*", { statusCode: 200, body: [request] }).as("getPendingRequest");
+    cy.intercept("PATCH", "**/rest/v1/course_requests*", {
+      statusCode: 200,
+      body: [{ ...request, course_info: "Updated description with corrected topics." }],
+    }).as("updateCourseRequest");
+
+    visitAddCoursePage();
+    cy.wait("@getPendingRequest");
+    cy.get('[aria-label="Edit CSNETWK request"]').click();
+    cy.contains("label", "Course Information").find("textarea")
+      .clear().type("Updated description with corrected topics.");
+    cy.contains("button", "Save Changes").click();
+
+    cy.wait("@updateCourseRequest").then((interception) => {
+      expect(interception.request.body).to.deep.equal({
+        course_code: "CSNETWK",
+        course_name: "Computer Networks",
+        college_id: 1,
+        course_info: "Updated description with corrected topics.",
+        request_proof: "https://drive.google.com/file/d/network-outline",
+      });
+    });
+    cy.contains("Request updated. An admin will review the changes before the course is added.").should("be.visible");
+  });
+
+  it("5-3: redirects to /courses without submitting when Cancel is clicked", () => {
     visitAddCoursePage();
 
     fillValidCourseRequest();
@@ -104,7 +141,7 @@ describe("Add Course Page", () => {
     cy.get("@createCourseRequest.all").should("have.length", 0);
   });
 
-  it("5-3: blocks submission when Course Code is empty", () => {
+  it("5-4: blocks submission when Course Code is empty", () => {
     visitAddCoursePage();
 
     fillValidCourseRequest({ omitCode: true });
@@ -119,7 +156,7 @@ describe("Add Course Page", () => {
     cy.get("@createCourseRequest.all").should("have.length", 0);
   });
 
-  it("5-4: blocks submission when Course Name is empty", () => {
+  it("5-5: blocks submission when Course Name is empty", () => {
     visitAddCoursePage();
 
     fillValidCourseRequest({ omitName: true });
@@ -134,7 +171,7 @@ describe("Add Course Page", () => {
     cy.get("@createCourseRequest.all").should("have.length", 0);
   });
 
-  it("5-5: blocks submission when Course Information is empty", () => {
+  it("5-6: blocks submission when Course Information is empty", () => {
     visitAddCoursePage();
 
     fillValidCourseRequest({ omitInfo: true });
@@ -149,7 +186,7 @@ describe("Add Course Page", () => {
     cy.get("@createCourseRequest.all").should("have.length", 0);
   });
 
-  it("5-6: blocks submission when College is not selected", () => {
+  it("5-7: blocks submission when College is not selected", () => {
     visitAddCoursePage();
 
     fillValidCourseRequest({ omitCollege: true });
@@ -164,7 +201,7 @@ describe("Add Course Page", () => {
     cy.get("@createCourseRequest.all").should("have.length", 0);
   });
 
-  it("5-7: blocks submission when Proof of Course Existence URL is empty", () => {
+  it("5-8: blocks submission when Proof of Course Existence URL is empty", () => {
     visitAddCoursePage();
 
     fillValidCourseRequest({ proofValue: null });
@@ -179,7 +216,7 @@ describe("Add Course Page", () => {
     cy.get("@createCourseRequest.all").should("have.length", 0);
   });
 
-  it("5-8: blocks submission when Proof of Course Existence is an invalid URL", () => {
+  it("5-9: blocks submission when Proof of Course Existence is an invalid URL", () => {
     visitAddCoursePage();
 
     fillValidCourseRequest({ proofValue: "not-a-url" });
