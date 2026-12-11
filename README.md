@@ -48,6 +48,30 @@ The base colors are `#18181B` for primary text, `#52525B` for secondary surfaces
 
 `archers-course/data/mock-reviews.ts` exports the review type and six sample reviews. The `/home` route passes that collection to the feed, so a future data source can supply the same shape. `/courses` shows the hardcoded course list, `/courses/new-review` contains the review form, and `/courses/add-course` contains the course request form. Form confirmations are demo-only and do not save or send data. **Admin Management** remains a placeholder.
 
+## Testing
+
+Run test commands from `archers-course/`. Both suites mock Supabase, so no live Google OAuth login or database credentials are required.
+
+### Backend / Unit Tests (Vitest)
+
+Unit tests are located in `archers-course/__tests__/`.
+
+```bash
+cd archers-course
+npm run test:backend      # watch mode
+npm run test:backend:ci   # single run
+```
+
+### Frontend Tests (Cypress)
+
+Frontend tests are located in `archers-course/cypress/e2e/` and mock Supabase auth cookies and REST/RPC calls via `cy.intercept()`.
+
+```bash
+cd archers-course
+npm run test:e2e:ci       # build static export, serve on 127.0.0.1:3001, run headlessly
+npm run test:e2e:open     # build static export, serve on 127.0.0.1:3001, open Cypress UI
+```
+
 ## GitHub Pages
 
 The Pages workflow uploads a static Next.js export from `archers-course/out`.
