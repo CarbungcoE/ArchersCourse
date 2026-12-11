@@ -1,0 +1,217 @@
+import { DEFAULT_MOCK_USER } from "../support/commands";
+
+const mockCourses = [
+  {
+    id: 11,
+    college_id: 1,
+    course_name: "Software Engineering",
+    course_code: "CSSWENG",
+  },
+  {
+    id: 12,
+    college_id: 1,
+    course_name: "Information Management",
+    course_code: "CCINFOM",
+  },
+];
+
+function visitNewReviewPage() {
+  cy.visit("/courses/new-review");
+  // HomeFeed remounts its children once profileUserId resolves and ProfileCompletion loads user_profiles.
+  cy.wait("@getUserProfile");
+  cy.contains("label", "Course Name").find("select option").should("have.length.greaterThan", 1);
+  cy.contains("label", "College").find("select option").should("have.length.greaterThan", 1);
+}
+
+describe("New Course Review Page", () => {
+  beforeEach(() => {
+    cy.mockSupabaseSession();
+
+    cy.intercept("GET", "**/rest/v1/courses*", (req) => {
+      const acceptHeader = req.headers.accept ?? "";
+      const isSingleRowLookup =
+        (typeof acceptHeader === "string" && acceptHeader.includes("application/vnd.pgrst.object+json")) ||
+        req.url.includes("id=eq.");
+
+      if (isSingleRowLookup) {
+        req.reply({ statusCode: 200, body: { id: 11 } });
+        return;
+      }
+
+      req.reply({ statusCode: 200, body: mockCourses });
+    }).as("getCourses");
+
+    cy.intercept("GET", "**/rest/v1/review_catalog*", {
+      statusCode: 200,
+      body: [],
+    }).as("getReviews");
+
+    cy.intercept("POST", "**/rest/v1/rpc/get_review_vote_states*", {
+      statusCode: 200,
+      body: [],
+    }).as("getVoteStates");
+
+    cy.intercept("GET", "**/rest/v1/course_catalog*", {
+      statusCode: 200,
+      body: [],
+    }).as("getCourseCatalog");
+  });
+
+  it("4-1: submits a valid review with tags and redirects to /home/", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 201,
+      body: { id: 501 },
+    }).as("createReview");
+
+    visitNewReviewPage();
+
+    cy.contains("label", "Course Name").find("select").select("11");
+    cy.get('input[placeholder="Set Review Title"]').type("Helpful software engineering labs");
+
+    cy.get('button[role="combobox"]').click();
+    cy.get('ul[role="listbox"]').contains('li[role="option"]', "7").click();
+
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').type(
+      "Start the sprint backlog early and write tests as you build.",
+    );
+    cy.get('input[placeholder="#Example_tag, #example_tag_2"]').type("#ProjectHeavy, Teamwork");
+
+    cy.contains("button", "Create Review").click();
+
+    cy.wait("@createReview").then((interception) => {
+      expect(interception.request.body).to.deep.equal({
+        user_id: DEFAULT_MOCK_USER.id,
+        course_id: 11,
+        review_title: "Helpful software engineering labs",
+        review_body: "Start the sprint backlog early and write tests as you build.",
+        review_difficulty: 7,
+        review_tags: ["#ProjectHeavy", "#Teamwork"],
+      });
+    });
+
+    cy.location("pathname").should("match", /^\/home\/?$/);
+  });
+
+  it("4-2: navigates back to /courses without sending POST when Cancel is clicked", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 201,
+      body: { id: 501 },
+    }).as("createReview");
+
+    visitNewReviewPage();
+
+    cy.contains("label", "Course Name").find("select").select("11");
+    cy.get('input[placeholder="Set Review Title"]').type("Draft review title");
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').type("Draft review body.");
+
+    cy.contains("a", "Cancel").click();
+
+    cy.location("pathname").should("match", /^\/courses\/?$/);
+    cy.get("@createReview.all").should("have.length", 0);
+  });
+
+  it("4-3: blocks submission when no Course is selected", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 201,
+      body: { id: 501 },
+    }).as("createReview");
+
+    visitNewReviewPage();
+
+    cy.get('input[placeholder="Set Review Title"]').type("Review without course");
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').type("Body without course.");
+
+    cy.contains("button", "Create Review").should("be.disabled");
+    cy.contains("label", "Course Name")
+      .find("select")
+      .should(($el) => {
+        const select = $el[0] as HTMLSelectElement;
+        expect(select.validity.valueMissing).to.equal(true);
+      });
+    cy.get("@createReview.all").should("have.length", 0);
+  });
+
+  it("4-4: blocks submission when Review Title is missing or blank", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 201,
+      body: { id: 501 },
+    }).as("createReview");
+
+    visitNewReviewPage();
+
+    cy.contains("label", "Course Name").find("select").select("11");
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').type("Body with no title.");
+
+    cy.contains("button", "Create Review").click();
+    cy.get('input[placeholder="Set Review Title"]').should(($el) => {
+      const input = $el[0] as HTMLInputElement;
+      expect(input.validity.valueMissing).to.equal(true);
+    });
+
+    // Whitespace-only title bypasses HTML5 required and triggers client-side validation alert.
+    cy.get('input[placeholder="Set Review Title"]').type("   ");
+    cy.contains("button", "Create Review").click();
+    cy.get('[role="alert"]')
+      .should("be.visible")
+      .and("contain.text", "Enter a review title of 1–120 characters.");
+
+    cy.get("@createReview.all").should("have.length", 0);
+  });
+
+  it("4-6: blocks submission when Review body is missing or blank", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 201,
+      body: { id: 501 },
+    }).as("createReview");
+
+    visitNewReviewPage();
+
+    cy.contains("label", "Course Name").find("select").select("11");
+    cy.get('input[placeholder="Set Review Title"]').type("Title with no body");
+
+    cy.contains("button", "Create Review").click();
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').should(($el) => {
+      const textarea = $el[0] as HTMLTextAreaElement;
+      expect(textarea.validity.valueMissing).to.equal(true);
+    });
+
+    // Whitespace-only body bypasses HTML5 required and triggers client-side validation alert.
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').type("   ");
+    cy.contains("button", "Create Review").click();
+    cy.get('[role="alert"]')
+      .should("be.visible")
+      .and("contain.text", "Enter a review of 1–2,048 characters.");
+
+    cy.get("@createReview.all").should("have.length", 0);
+  });
+
+  it("4-7: submits review with review_tags: [] when Tags are left empty", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 201,
+      body: { id: 502 },
+    }).as("createReview");
+
+    visitNewReviewPage();
+
+    cy.contains("label", "Course Name").find("select").select("11");
+    cy.get('input[placeholder="Set Review Title"]').type("Concise course review");
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').type(
+      "Manageable workload with clear grading rubrics.",
+    );
+
+    cy.contains("button", "Create Review").click();
+
+    cy.wait("@createReview").then((interception) => {
+      expect(interception.request.body).to.deep.equal({
+        user_id: DEFAULT_MOCK_USER.id,
+        course_id: 11,
+        review_title: "Concise course review",
+        review_body: "Manageable workload with clear grading rubrics.",
+        review_difficulty: 1,
+        review_tags: [],
+      });
+    });
+
+    cy.location("pathname").should("match", /^\/home\/?$/);
+  });
+});
