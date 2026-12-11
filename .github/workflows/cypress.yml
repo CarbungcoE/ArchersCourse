@@ -1,0 +1,55 @@
+name: Frontend Tests (Cypress)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "archers-course/**"
+      - ".github/workflows/cypress.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "archers-course/**"
+      - ".github/workflows/cypress.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./archers-course
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: archers-course/package-lock.json
+
+      - name: Cache Cypress binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: ${{ runner.os }}-cypress-${{ hashFiles('archers-course/package-lock.json') }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Cypress suite
+        run: xvfb-run --auto-servernum npm run test:e2e:ci
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: archers-course/cypress/screenshots
+          if-no-files-found: ignore
