@@ -10,6 +10,7 @@ export type Review = {
   title: string;
   courseType: string;
   difficulty: number;
+  workload?: number | null;
   body: string;
   upvotes: number;
   tags: readonly string[];
