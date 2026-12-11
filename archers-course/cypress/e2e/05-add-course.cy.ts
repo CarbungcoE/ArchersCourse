@@ -59,6 +59,9 @@ describe("Add Course Page", () => {
         id: 99,
         course_code: "CSNETWK",
         course_name: "Computer Networks",
+        college_id: 1,
+        course_info: "Covers TCP/IP, routing protocols, and network security.",
+        request_proof: "https://drive.google.com/file/d/example-flowchart",
         request_date: "2026-12-11",
         approval_status: "Pending",
         colleges: { college_name: "College of Computer Studies" },
@@ -229,5 +232,147 @@ describe("Add Course Page", () => {
         expect(input.validity.typeMismatch).to.equal(true);
       });
     cy.get("@createCourseRequest.all").should("have.length", 0);
+  });
+
+  it("5-10: rejects non-http(s) URL schemes via pattern mismatch", () => {
+    visitAddCoursePage();
+
+    fillValidCourseRequest({ proofValue: "ftp://files.example.com/flowchart.pdf" });
+    cy.contains("button", "Submit Request").click();
+
+    cy.contains("label", "Proof of Course Existence")
+      .find("input")
+      .should(($el) => {
+        const input = $el[0] as HTMLInputElement;
+        expect(input.validity.patternMismatch).to.equal(true);
+      });
+    cy.get("@createCourseRequest.all").should("have.length", 0);
+  });
+
+  it("5-11: enforces max length on course code, name, information, and proof URL", () => {
+    visitAddCoursePage();
+
+    const maxCode = "C".repeat(20);
+    cy.contains("label", "Course Code")
+      .find("input")
+      .should("have.attr", "maxlength", "20")
+      .type(`${maxCode}EXTRA`, { delay: 0 })
+      .should("have.value", maxCode);
+
+    const maxName = "N".repeat(50);
+    cy.contains("label", "Course Name")
+      .find("input")
+      .should("have.attr", "maxlength", "50")
+      .type(`${maxName}EXTRA`, { delay: 0 })
+      .should("have.value", maxName);
+
+    const maxInfo = "I".repeat(250);
+    cy.contains("label", "Course Information")
+      .find("textarea")
+      .should("have.attr", "maxlength", "250")
+      .type(`${maxInfo}EXTRA`, { delay: 0 })
+      .should("have.value", maxInfo);
+
+    const maxProof = `https://example.com/${"a".repeat(235)}`;
+    cy.contains("label", "Proof of Course Existence")
+      .find("input")
+      .should("have.attr", "maxlength", "255")
+      .type(`${maxProof}EXTRA`, { delay: 0 })
+      .should("have.value", maxProof);
+  });
+
+  it("5-12: renders existing Approved/Denied requests and trims/uppercases submitted fields", () => {
+    cy.intercept("GET", "**/rest/v1/course_requests*", {
+      statusCode: 200,
+      body: [
+        {
+          id: 10,
+          course_code: "CCPROG1",
+          course_name: "Logic Formulation and Introductory Programming",
+          college_id: 1,
+          course_info: "Introductory programming",
+          request_proof: "https://drive.google.com/file/d/ccprog1",
+          request_date: "2026-11-15",
+          approval_status: "Approved",
+          colleges: { college_name: "College of Computer Studies" },
+        },
+        {
+          id: 11,
+          course_code: "GEARTAP",
+          course_name: "Art Appreciation",
+          college_id: 1,
+          course_info: "General education art course",
+          request_proof: "https://drive.google.com/file/d/geartap",
+          request_date: "2026-11-18",
+          approval_status: "Denied",
+          colleges: { college_name: "College of Computer Studies" },
+        },
+      ],
+    }).as("getExistingRequests");
+
+    cy.intercept("POST", "**/rest/v1/course_requests*", {
+      statusCode: 201,
+      body: {
+        id: 100,
+        course_code: "ST-MATH",
+        course_name: "Statistics",
+        college_id: 1,
+        course_info: "Core course",
+        request_proof: "https://drive.google.com/x",
+        request_date: "2026-12-11",
+        approval_status: "Pending",
+        colleges: { college_name: "College of Computer Studies" },
+      },
+    }).as("createTrimmedRequest");
+
+    visitAddCoursePage();
+    cy.wait("@getExistingRequests");
+
+    cy.contains("CCPROG1 · Logic Formulation and Introductory Programming").scrollIntoView().should("be.visible");
+    cy.contains("Added to the course catalog").scrollIntoView().should("be.visible");
+    cy.contains("GEARTAP · Art Appreciation").scrollIntoView().should("be.visible");
+    cy.contains("Not added to the catalog").scrollIntoView().should("be.visible");
+
+    cy.contains("label", "Course Code").find("input").type("  st-math  ");
+    cy.contains("label", "Course Name").find("input").type("  Statistics  ");
+    cy.contains("label", "College").find("select").select("College of Computer Studies");
+    cy.contains("label", "Course Information").find("textarea").type("  Core course  ");
+    cy.contains("label", "Proof of Course Existence").find("input").type("https://drive.google.com/x");
+
+    cy.contains("button", "Submit Request").click();
+
+    cy.wait("@createTrimmedRequest").then((interception) => {
+      expect(interception.request.body).to.deep.equal({
+        user_id: DEFAULT_MOCK_USER.id,
+        course_code: "ST-MATH",
+        course_name: "Statistics",
+        college_id: 1,
+        course_info: "Core course",
+        request_proof: "https://drive.google.com/x",
+      });
+    });
+
+    cy.contains("label", "Course Code").find("input").should("have.value", "");
+    cy.contains("ST-MATH · Statistics").scrollIntoView().should("be.visible");
+    cy.contains("Waiting for an admin to review").scrollIntoView().should("be.visible");
+  });
+
+  it("5-13: shows alert error and preserves form inputs when server rejects request", () => {
+    cy.intercept("POST", "**/rest/v1/course_requests*", {
+      statusCode: 500,
+      body: { message: "Insert failed" },
+    }).as("createCourseRequestError");
+
+    visitAddCoursePage();
+
+    fillValidCourseRequest();
+    cy.contains("button", "Submit Request").click();
+
+    cy.wait("@createCourseRequestError");
+
+    cy.get('[role="alert"]')
+      .should("be.visible")
+      .and("contain.text", "Unable to submit the request. Please check the details and try again.");
+    cy.contains("label", "Course Code").find("input").should("have.value", "csnetwk");
   });
 });

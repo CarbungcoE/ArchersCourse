@@ -190,4 +190,162 @@ describe("Login & Onboarding Modal", () => {
     cy.get("@saveProfilePatch.all").should("have.length", 0);
     cy.get("@saveProfilePost.all").should("have.length", 0);
   });
+
+  it("1-6: saves valid onboarding profile, closes modal, and updates sidebar subtitle", () => {
+    cy.mockSupabaseSession({
+      profile: { college_id: null, degree: null, year_level: null },
+    });
+    cy.intercept("PATCH", "**/rest/v1/user_profiles*", {
+      statusCode: 200,
+      body: { college_id: 1, degree: "BS Computer Science", year_level: 123 },
+    }).as("saveProfile");
+
+    cy.visit("/home");
+    cy.wait("@getUserProfile");
+    cy.wait("@getColleges");
+
+    getFieldByLabel("College").select("CCS");
+    getFieldByLabel("Course").clear().type("  BS Computer Science  ");
+    getFieldByLabel("Batch ID Number").clear().type("123");
+
+    cy.get("dialog[open]")
+      .contains("button", /save and continue/i)
+      .click();
+
+    cy.wait("@saveProfile").then((interception) => {
+      expect(interception.request.body).to.deep.equal({
+        college_id: 1,
+        degree: "BS Computer Science",
+        year_level: 123,
+      });
+    });
+
+    cy.get("dialog[open]").should("not.exist");
+    cy.contains("ID 123 · BS Computer Science").should("be.visible");
+  });
+
+  it("1-7: rejects non-@dlsu.edu.ph sessions on / and displays the DLSU domain error", () => {
+    cy.mockSupabaseSession({
+      user: {
+        email: "student@gmail.com",
+        user_metadata: {
+          full_name: "External User",
+          name: "External User",
+          email: "student@gmail.com",
+        },
+      },
+    });
+
+    cy.visit("/");
+
+    cy.location("pathname").should("eq", "/");
+    cy.get('[role="alert"]')
+      .should("be.visible")
+      .and("contain.text", "Only @dlsu.edu.ph Google accounts can sign in. Please use your DLSU account.");
+  });
+
+  it("1-8: accepts uppercase @DLSU.EDU.PH session on / and redirects to /home/", () => {
+    cy.mockSupabaseSession({
+      user: {
+        email: "STUDENT@DLSU.EDU.PH",
+        user_metadata: {
+          full_name: "Upper Case Archer",
+          name: "Upper Case Archer",
+          email: "STUDENT@DLSU.EDU.PH",
+        },
+      },
+      profile: { college_id: 1, degree: "BS Computer Science", year_level: 124 },
+    });
+
+    cy.visit("/");
+
+    cy.location("pathname").should("match", /^\/home\/?$/);
+    cy.get("dialog[open]").should("not.exist");
+  });
+
+  it("1-9: enforces course maxLength=50 and three-digit batch ID constraints", () => {
+    cy.mockSupabaseSession({
+      profile: { college_id: null, degree: null, year_level: null },
+    });
+    cy.intercept("PATCH", "**/rest/v1/user_profiles*", {
+      statusCode: 200,
+      body: {},
+    }).as("saveProfilePatch");
+
+    cy.visit("/home");
+    cy.wait("@getUserProfile");
+    cy.wait("@getColleges");
+
+    const maxDegree = "B".repeat(50);
+    getFieldByLabel("College").select("CCS");
+    getFieldByLabel("Course")
+      .should("have.attr", "maxlength", "50")
+      .clear()
+      .type(`${maxDegree}EXTRA`, { delay: 0 })
+      .should("have.value", maxDegree);
+
+    getFieldByLabel("Batch ID Number")
+      .should("have.attr", "maxlength", "3")
+      .clear()
+      .type("1234")
+      .should("have.value", "123");
+
+    // Non-numeric and 2-digit batch IDs fail HTML5 pattern="[0-9]{3}".
+    getFieldByLabel("Batch ID Number").clear().type("1xx");
+    cy.get("dialog[open]")
+      .contains("button", /save and continue/i)
+      .click();
+    getFieldByLabel("Batch ID Number").should(($el) => {
+      const input = $el[0] as HTMLInputElement;
+      expect(input.validity.patternMismatch).to.equal(true);
+    });
+
+    getFieldByLabel("Batch ID Number").clear().type("12");
+    cy.get("dialog[open]")
+      .contains("button", /save and continue/i)
+      .click();
+    getFieldByLabel("Batch ID Number").should(($el) => {
+      const input = $el[0] as HTMLInputElement;
+      expect(input.validity.patternMismatch).to.equal(true);
+    });
+
+    // "099" passes HTML5 pattern="[0-9]{3}" and triggers client-side validation error (< 100).
+    getFieldByLabel("Batch ID Number").clear().type("099");
+    cy.get("dialog[open]")
+      .contains("button", /save and continue/i)
+      .click();
+    cy.get('dialog[open] [role="alert"]')
+      .should("be.visible")
+      .and("contain.text", "Enter a three-digit batch ID number, for example 123 or 124.");
+
+    cy.get("@saveProfilePatch.all").should("have.length", 0);
+  });
+
+  it("1-10: keeps onboarding modal open and shows error when saving profile fails on server", () => {
+    cy.mockSupabaseSession({
+      profile: { college_id: null, degree: null, year_level: null },
+    });
+    cy.intercept("PATCH", "**/rest/v1/user_profiles*", {
+      statusCode: 500,
+      body: { message: "Database unavailable" },
+    }).as("saveProfileError");
+
+    cy.visit("/home");
+    cy.wait("@getUserProfile");
+    cy.wait("@getColleges");
+
+    getFieldByLabel("College").select("CCS");
+    getFieldByLabel("Course").clear().type("BS Computer Science");
+    getFieldByLabel("Batch ID Number").clear().type("123");
+
+    cy.get("dialog[open]")
+      .contains("button", /save and continue/i)
+      .click();
+
+    cy.wait("@saveProfileError");
+    cy.get("dialog[open]").should("be.visible");
+    cy.get('dialog[open] [role="alert"]')
+      .should("be.visible")
+      .and("contain.text", "Unable to save your profile. Please try again.");
+  });
 });

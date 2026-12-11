@@ -13,6 +13,12 @@ const mockCourses = [
     course_name: "Information Management",
     course_code: "CCINFOM",
   },
+  {
+    id: 21,
+    college_id: 2,
+    course_name: "Engineering Mechanics",
+    course_code: "ENGMECH",
+  },
 ];
 
 function visitNewReviewPage() {
@@ -158,7 +164,7 @@ describe("New Course Review Page", () => {
     cy.get("@createReview.all").should("have.length", 0);
   });
 
-  it("4-6: blocks submission when Review body is missing or blank", () => {
+  it("4-5: blocks submission when Review body is missing or blank", () => {
     cy.intercept("POST", "**/rest/v1/reviews*", {
       statusCode: 201,
       body: { id: 501 },
@@ -185,7 +191,7 @@ describe("New Course Review Page", () => {
     cy.get("@createReview.all").should("have.length", 0);
   });
 
-  it("4-7: submits review with review_tags: [] when Tags are left empty", () => {
+  it("4-6: submits review with review_tags: [] when Tags are left empty", () => {
     cy.intercept("POST", "**/rest/v1/reviews*", {
       statusCode: 201,
       body: { id: 502 },
@@ -213,5 +219,155 @@ describe("New Course Review Page", () => {
     });
 
     cy.location("pathname").should("match", /^\/home\/?$/);
+  });
+
+  it("4-7: enforces the 2048 character review body limit", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 201,
+      body: { id: 503 },
+    }).as("createReview");
+
+    visitNewReviewPage();
+
+    cy.contains("label", "Course Name").find("select").select("11");
+    cy.get('input[placeholder="Set Review Title"]').type("Detailed course review");
+
+    const maxBody = "a".repeat(2048);
+    cy.get('textarea[placeholder="What do you wanna let others know?"]')
+      .should("have.attr", "maxlength", "2048")
+      .type(`${maxBody}EXTRA`, { delay: 0 })
+      .should("have.value", maxBody);
+
+    cy.contains("2,048 / 2,048 characters").should("be.visible");
+
+    cy.contains("button", "Create Review").click();
+
+    cy.wait("@createReview").then((interception) => {
+      expect(interception.request.body.review_body).to.have.length(2048);
+      expect(interception.request.body.review_body).to.equal(maxBody);
+    });
+
+    cy.location("pathname").should("match", /^\/home\/?$/);
+  });
+
+  it("4-8: shows duplicate review error (23505) and preserves user input", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 409,
+      body: {
+        code: "23505",
+        message: "duplicate key value violates unique constraint",
+      },
+    }).as("createReviewDuplicate");
+
+    visitNewReviewPage();
+
+    cy.contains("label", "Course Name").find("select").select("11");
+    cy.get('input[placeholder="Set Review Title"]').type("Second attempt review");
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').type(
+      "Preserved review body text after duplicate rejection.",
+    );
+
+    cy.contains("button", "Create Review").click();
+    cy.wait("@createReviewDuplicate");
+
+    cy.get('[role="alert"]')
+      .should("be.visible")
+      .and("contain.text", "You have already reviewed this course. You can only submit one review per course.");
+    cy.location("pathname").should("match", /^\/courses\/new-review\/?$/);
+    cy.get('input[placeholder="Set Review Title"]').should("have.value", "Second attempt review");
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').should(
+      "have.value",
+      "Preserved review body text after duplicate rejection.",
+    );
+  });
+
+  it("4-9: enforces 120 character limit for title and max difficulty rating of 10", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 201,
+      body: { id: 504 },
+    }).as("createReview");
+
+    visitNewReviewPage();
+
+    cy.contains("label", "Course Name").find("select").select("11");
+
+    const maxTitle = "T".repeat(120);
+    cy.get('input[placeholder="Set Review Title"]')
+      .should("have.attr", "maxlength", "120")
+      .type(`${maxTitle}EXTRA`, { delay: 0 })
+      .should("have.value", maxTitle);
+
+    cy.get('button[role="combobox"]').click();
+    cy.get('ul[role="listbox"] li[role="option"]').should("have.length", 10);
+    cy.get('ul[role="listbox"]').contains('li[role="option"]', "10").click();
+
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').type("Tough workload.");
+    cy.contains("button", "Create Review").click();
+
+    cy.wait("@createReview").then((interception) => {
+      expect(interception.request.body.review_title).to.have.length(120);
+      expect(interception.request.body.review_difficulty).to.equal(10);
+    });
+
+    cy.location("pathname").should("match", /^\/home\/?$/);
+  });
+
+  it("4-10: clears incompatible course on college change and normalizes duplicate/unprefixed tags", () => {
+    cy.intercept("POST", "**/rest/v1/reviews*", {
+      statusCode: 201,
+      body: { id: 505 },
+    }).as("createReview");
+
+    visitNewReviewPage();
+
+    // Selecting course 11 auto-selects college 1.
+    cy.contains("label", "Course Name").find("select").select("11");
+    cy.contains("label", "College").find("select").should("have.value", "1");
+
+    // Switching to college 2 clears incompatible course 11 and disables submit.
+    cy.contains("label", "College").find("select").select("2");
+    cy.contains("label", "Course Name").find("select").should("have.prop", "value", "");
+    cy.contains("button", "Create Review").should("be.disabled");
+
+    // Switch back to all colleges, re-select course 11, and submit messy tags.
+    cy.contains("label", "College").find("select").select("");
+    cy.contains("label", "Course Name").find("select").select("11");
+    cy.get('input[placeholder="Set Review Title"]').type("Tag normalization check");
+    cy.get('textarea[placeholder="What do you wanna let others know?"]').type("Checking tag deduplication.");
+    cy.get('input[placeholder="#Example_tag, #example_tag_2"]').type("  #SQL, hands-on, , #SQL, hands-on  ");
+
+    cy.contains("button", "Create Review").click();
+
+    cy.wait("@createReview").then((interception) => {
+      expect(interception.request.body.review_tags).to.deep.equal(["#SQL", "#hands-on"]);
+    });
+  });
+
+  it("4-11: shows options load error when courses fail to load and recovers on Retry", () => {
+    let shouldFailCourses = true;
+
+    cy.intercept("GET", "**/rest/v1/courses*", (req) => {
+      if (shouldFailCourses) {
+        req.reply({ statusCode: 500, body: { message: "Courses unavailable" } });
+        return;
+      }
+      req.reply({ statusCode: 200, body: mockCourses });
+    }).as("getCoursesRetry");
+
+    cy.visit("/courses/new-review");
+    cy.wait("@getUserProfile");
+
+    cy.get('[role="alert"]')
+      .should("be.visible")
+      .and("contain.text", "Unable to load courses and colleges. Please try again.")
+      .then(() => {
+        shouldFailCourses = false;
+      });
+
+    cy.contains("button", "Create Review").should("be.disabled");
+    cy.contains("button", "Retry").click();
+
+    cy.wait("@getCoursesRetry");
+    cy.contains("label", "Course Name").find("select option").should("have.length.greaterThan", 1);
   });
 });
