@@ -29,6 +29,16 @@ function visitNewReviewPage() {
   cy.contains("label", "College").find("select option").should("have.length.greaterThan", 1);
 }
 
+function getRatingCombobox(label: "Difficulty Rating" | "Workload Rating") {
+  return cy
+    .contains("span", label)
+    .invoke("attr", "id")
+    .then((id) => {
+      expect(typeof id === "string" && id.length > 0, `label "${label}" should have an "id" attribute`).to.equal(true);
+      return cy.get(`button[role="combobox"][aria-labelledby="${id}"]`);
+    });
+}
+
 describe("New Course Review Page", () => {
   beforeEach(() => {
     cy.mockSupabaseSession();
@@ -74,8 +84,11 @@ describe("New Course Review Page", () => {
     cy.contains("label", "Course Name").find("select").select("11");
     cy.get('input[placeholder="Set Review Title"]').type("Helpful software engineering labs");
 
-    cy.get('button[role="combobox"]').click();
+    getRatingCombobox("Difficulty Rating").click();
     cy.get('ul[role="listbox"]').contains('li[role="option"]', "7").click();
+
+    getRatingCombobox("Workload Rating").click();
+    cy.get('ul[role="listbox"]').contains('li[role="option"]', "5").click();
 
     cy.get('textarea[placeholder="What do you wanna let others know?"]').type(
       "Start the sprint backlog early and write tests as you build.",
@@ -91,6 +104,7 @@ describe("New Course Review Page", () => {
         review_title: "Helpful software engineering labs",
         review_body: "Start the sprint backlog early and write tests as you build.",
         review_difficulty: 7,
+        review_workload: 5,
         review_tags: ["#ProjectHeavy", "#Teamwork"],
       });
     });
@@ -214,6 +228,7 @@ describe("New Course Review Page", () => {
         review_title: "Concise course review",
         review_body: "Manageable workload with clear grading rubrics.",
         review_difficulty: 1,
+        review_workload: 1,
         review_tags: [],
       });
     });
@@ -297,7 +312,11 @@ describe("New Course Review Page", () => {
       .type(`${maxTitle}EXTRA`, { delay: 0 })
       .should("have.value", maxTitle);
 
-    cy.get('button[role="combobox"]').click();
+    getRatingCombobox("Difficulty Rating").click();
+    cy.get('ul[role="listbox"] li[role="option"]').should("have.length", 10);
+    cy.get('ul[role="listbox"]').contains('li[role="option"]', "10").click();
+
+    getRatingCombobox("Workload Rating").click();
     cy.get('ul[role="listbox"] li[role="option"]').should("have.length", 10);
     cy.get('ul[role="listbox"]').contains('li[role="option"]', "10").click();
 
@@ -307,6 +326,7 @@ describe("New Course Review Page", () => {
     cy.wait("@createReview").then((interception) => {
       expect(interception.request.body.review_title).to.have.length(120);
       expect(interception.request.body.review_difficulty).to.equal(10);
+      expect(interception.request.body.review_workload).to.equal(10);
     });
 
     cy.location("pathname").should("match", /^\/home\/?$/);
