@@ -8,7 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "test:backend": "vitest",
-    "test:backend:ci": "vitest run --reporter=tree"
+    "test:backend:ci": "vitest run --reporter=tree",
+    "test:e2e": "node scripts/e2e-cypress.mjs open",
+    "test:e2e:build": "node scripts/e2e-build.mjs",
+    "test:e2e:serve": "node scripts/e2e-serve.mjs",
+    "test:e2e:ci": "npm run test:e2e:build && start-server-and-test test:e2e:serve http://127.0.0.1:3001 \"node scripts/e2e-cypress.mjs run\"",
+    "test:e2e:open": "npm run test:e2e:build && start-server-and-test test:e2e:serve http://127.0.0.1:3001 \"node scripts/e2e-cypress.mjs open\""
+
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
