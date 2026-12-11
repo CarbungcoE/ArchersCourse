@@ -349,3 +349,4 @@ describe("Login & Onboarding Modal", () => {
       .and("contain.text", "Unable to save your profile. Please try again.");
   });
 });
+
