@@ -149,7 +149,7 @@ describe("Shared Components", () => {
     });
   });
 
-  it("67-2: navigates to Courses and displays the catalog", () => {
+  it("7-2: navigates to Courses and displays the catalog", () => {
     visitHome();
     clickNav("Courses");
     cy.location("pathname").should("match", /^\/courses\/?$/);

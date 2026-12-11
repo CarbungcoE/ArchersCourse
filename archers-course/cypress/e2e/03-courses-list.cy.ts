@@ -34,7 +34,14 @@ function mockCatalog() {
       const id = req.query.id;
       if (id) {
         req.alias = "getCourseDetail";
-        req.reply({statusCode: 200,body: courses.filter(course => `eq.${course.id}` === id),});
+        const match = courses.find(course => `eq.${course.id}` === id) ?? null;
+        const acceptHeader = req.headers.accept ?? "";
+        const isSingle =
+          typeof acceptHeader === "string" && acceptHeader.includes("application/vnd.pgrst.object+json");
+        req.reply({
+          statusCode: 200,
+          body: isSingle ? match : match ? [match] : [],
+        });
       } else {
         req.alias = "getCourseCatalog";
 
@@ -42,6 +49,11 @@ function mockCatalog() {
       }
     }
   );
+
+  cy.intercept("GET","**/rest/v1/course_prerequisites*",{
+    statusCode: 200,
+    body: [],
+  }).as("getCoursePrerequisites");
 
   cy.intercept("GET","**/rest/v1/review_catalog*",(req) => {
       const id = req.query.id;
