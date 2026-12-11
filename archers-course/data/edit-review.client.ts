@@ -21,7 +21,7 @@ export async function saveReviewEdits(id: string, userId: string, fields: Review
   if (!client) throw new Error("Sign in to edit your review.");
   const { data, error } = await client.from("reviews").update({
     review_title: values.title, review_body: values.body,
-    review_tags: values.tags, review_difficulty: values.difficulty,
+    review_tags: values.tags, review_difficulty: values.difficulty, review_workload: values.workload,
   }).eq("id", Number(id)).eq("user_id", userId).eq("is_demo", false).select("id").maybeSingle();
   if (error || !data) throw new Error("Unable to save. Check your session and that the review still exists.");
 }

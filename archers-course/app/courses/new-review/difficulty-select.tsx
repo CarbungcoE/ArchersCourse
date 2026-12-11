@@ -6,7 +6,9 @@ import { HomeIcon } from "../../home/home-controls";
 
 const ratings = Array.from({ length: 10 }, (_, index) => index + 1);
 
-export default function DifficultySelect({ disabled = false, initialValue = 1 }: { disabled?: boolean; initialValue?: number }) {
+export default function DifficultySelect({ disabled = false, initialValue = 1, label = "Difficulty Rating", name = "difficulty" }: {
+  disabled?: boolean; initialValue?: number; label?: string; name?: string;
+}) {
   const [value, setValue] = useState(initialValue);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(initialValue);
@@ -38,11 +40,11 @@ export default function DifficultySelect({ disabled = false, initialValue = 1 }:
 
   return (
     <div className={styles.field}>
-      <span id={`${id}-label`}>Difficulty Rating</span>
+      <span id={`${id}-label`}>{label}</span>
       <div className={styles.difficultySelect} onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}>
-        <input type="hidden" name="difficulty" value={value} />
+        <input type="hidden" name={name} value={value} />
         <button type="button" disabled={disabled} role="combobox" aria-labelledby={`${id}-label`}
           aria-expanded={open} aria-controls={`${id}-options`} aria-haspopup="listbox"
           aria-activedescendant={open ? `${id}-option-${active}` : undefined}

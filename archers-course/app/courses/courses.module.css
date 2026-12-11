@@ -19,11 +19,20 @@
   text-decoration: underline;
 }
 
-.courseDetailHeader {
-  padding: 1.5rem;
+.courseDetailCard {
+  overflow: hidden;
   border: 1px solid var(--divider);
   border-radius: 0.8125rem;
   background: var(--surface);
+}
+
+.courseDetailHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1rem 0.75rem;
+  border-block-end: 1px solid var(--divider);
 }
 
 .courseDetailTitle {
@@ -35,42 +44,106 @@
 
 .courseDetailTitle h1 {
   margin: 0;
-  font-size: var(--text-h3);
+  font-size: var(--text-h4);
   font-weight: var(--weight-semibold);
 }
 
-.courseDetailCode,
-.courseDetailCollege,
-.courseDescription {
-  margin-block-start: 0.5rem;
+.courseDetailCode {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-block-start: 0.25rem;
+  font-size: var(--text-meta);
+}
+
+.courseDetailCode svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  color: var(--muted);
+}
+
+.courseReviewCount {
+  flex: none;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--tags);
   color: var(--secondary);
   font-size: var(--text-meta);
 }
 
+.courseReviewCount strong {
+  color: var(--foreground);
+  font-weight: var(--weight-semibold);
+}
+
+.courseDetailGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.courseDescriptionCell {
+  grid-row: span 2;
+  padding: 1rem;
+  border-inline-end: 1px solid var(--divider);
+}
+
 .courseDescription {
-  max-inline-size: 65ch;
+  margin-block-start: 1.25rem;
+  color: var(--secondary);
+  font-size: var(--text-meta);
   line-height: 1.5;
+  text-align: justify;
+  white-space: pre-line;
+}
+
+.courseStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-block-end: 1px solid var(--divider);
+}
+
+.courseStat {
+  padding: 1rem;
+}
+
+.courseStat + .courseStat {
+  border-inline-start: 1px solid var(--divider);
+}
+
+.courseStat dd {
+  margin: 1rem 0 0.75rem;
+  color: var(--difficulty);
+  font-size: var(--text-h1);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.courseStat .courseStatEmpty {
+  color: var(--muted);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-regular);
 }
 
 .courseRelationships {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-block-start: 1.25rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid var(--divider);
+  gap: 1rem;
+  padding: 1rem;
 }
 
 .courseLinkGroup {
   min-inline-size: 0;
 }
 
+.courseCellLabel,
+.courseStat dt,
 .courseLinkGroup h2 {
   margin: 0 0 0.5rem;
   color: var(--secondary);
   font-size: var(--text-meta);
-  font-weight: var(--weight-medium);
-  letter-spacing: 0.08em;
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -105,22 +178,9 @@
 }
 
 .courseReviewsHeading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
   margin-block: 1.75rem 1rem;
-}
-
-.courseReviewsHeading h2 {
-  margin: 0;
   font-size: var(--text-h4);
   font-weight: var(--weight-semibold);
-}
-
-.courseReviewsHeading span {
-  color: var(--muted);
-  font-size: var(--text-meta);
 }
 
 .courseReviewList {
@@ -265,7 +325,7 @@
 }
 
 .reviewMetaFields {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .requestTopFields {
@@ -458,12 +518,14 @@
 }
 
 @media (max-width: 47.9375rem) {
-  .courseDetailHeader {
-    padding: 1rem;
+  .courseDetailGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .courseRelationships {
-    grid-template-columns: minmax(0, 1fr);
+  .courseDescriptionCell {
+    grid-row: auto;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--divider);
   }
 
   .courseDetailTitle h1 {

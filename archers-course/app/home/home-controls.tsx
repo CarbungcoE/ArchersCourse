@@ -16,6 +16,7 @@ const icons = {
   chevron: <path d="m6 15 6-6 6 6" />,
   arrowUp: <path d="M12 20V4m-7 7 7-7 7 7" />,
   difficulty: <path d="M5 21v-5m7 5V11m7 10V4" />,
+  workload: <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" />,
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></>,
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,

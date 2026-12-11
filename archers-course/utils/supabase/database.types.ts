@@ -165,6 +165,7 @@ export type Database = {
           review_date: string;
           review_tags: string[];
           review_difficulty: number;
+          review_workload: number | null;
           created_at: string;
         };
         Insert: {
@@ -176,6 +177,7 @@ export type Database = {
           review_date?: string;
           review_tags?: string[];
           review_difficulty: number;
+          review_workload?: number | null;
           created_at?: string;
         };
         Update: {
@@ -187,6 +189,7 @@ export type Database = {
           review_date?: string;
           review_tags?: string[];
           review_difficulty?: number;
+          review_workload?: number | null;
           created_at?: string;
         };
         Relationships: [
@@ -279,6 +282,7 @@ export type Database = {
           review_date: string | null;
           review_tags: string[] | null;
           review_difficulty: number | null;
+          review_workload: number | null;
           review_upvotes: number | null;
           is_demo: boolean | null;
         };

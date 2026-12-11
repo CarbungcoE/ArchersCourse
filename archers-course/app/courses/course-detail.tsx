@@ -31,6 +31,21 @@ function CourseLinks({ title, courses, emptyText }: {
   );
 }
 
+export function averageRating(values: readonly (number | null | undefined)[]) {
+  const rated = values.filter((value): value is number => typeof value === "number");
+  if (!rated.length) return null;
+  return Math.round(rated.reduce((sum, value) => sum + value, 0) / rated.length * 10) / 10;
+}
+
+function RatingStat({ label, value }: { label: string; value: number | null }) {
+  return (
+    <div className={styles.courseStat}>
+      <dt>{label}</dt>
+      <dd>{value === null ? <span className={styles.courseStatEmpty}>Not rated yet</span> : `${value}/10`}</dd>
+    </div>
+  );
+}
+
 export default function CourseDetail({ course, reviews, prerequisites, requiredFor }: {
   course: Course;
   reviews: readonly Review[];
@@ -41,24 +56,36 @@ export default function CourseDetail({ course, reviews, prerequisites, requiredF
       <ReviewVotes reviews={reviews}>
       <section className={styles.courseDetail} aria-labelledby="course-heading">
         <Link href="/courses" className={styles.backToCourses}>Back to courses</Link>
-        <header className={styles.courseDetailHeader}>
-          <div className={styles.courseDetailTitle}>
-            <h1 id="course-heading">{course.name ?? course.code}</h1>
-            {course.isDemo && <DemoBadge />}
+        <article className={styles.courseDetailCard}>
+          <header className={styles.courseDetailHeader}>
+            <div>
+              <div className={styles.courseDetailTitle}>
+                <h1 id="course-heading">{course.name ?? course.code}</h1>
+                {course.isDemo && <DemoBadge />}
+              </div>
+              <p className={styles.courseDetailCode}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 17c0-1.1.9-2 2-2h13" /></svg>
+                {course.code} | {course.college}</p>
+            </div>
+            <span className={styles.courseReviewCount}><strong>{reviews.length}</strong> {reviews.length === 1 ? "review" : "reviews"}</span>
+          </header>
+          <div className={styles.courseDetailGrid}>
+            <section className={styles.courseDescriptionCell} aria-labelledby="course-description-heading">
+              <h2 id="course-description-heading" className={styles.courseCellLabel}>Course Description</h2>
+              <p className={styles.courseDescription}>{course.description || "No description has been added for this course yet."}</p>
+            </section>
+            <dl className={styles.courseStats}>
+              <RatingStat label="Difficulty Level" value={averageRating(reviews.map((review) => review.difficulty))} />
+              <RatingStat label="Workload Level" value={averageRating(reviews.map((review) => review.workload))} />
+            </dl>
+            <div className={styles.courseRelationships}>
+              <CourseLinks title="Pre-requisite to" courses={requiredFor} emptyText="This course is not linked as a prerequisite." />
+              <CourseLinks title="Prerequisites" courses={prerequisites} emptyText="No prerequisites linked." />
+            </div>
           </div>
-          <p className={styles.courseDetailCode}>{course.code}</p>
-          <p className={styles.courseDetailCollege}>{course.college}</p>
-          {course.description && <p className={styles.courseDescription}>{course.description}</p>}
-          <div className={styles.courseRelationships}>
-            <CourseLinks title="Prerequisites" courses={prerequisites} emptyText="No prerequisites linked." />
-            <CourseLinks title="Pre-requisite to" courses={requiredFor} emptyText="This course is not linked as a prerequisite." />
-          </div>
-        </header>
+        </article>
 
-        <div className={styles.courseReviewsHeading}>
-          <h2>Reviews</h2>
-          <span>{reviews.length} {reviews.length === 1 ? "review" : "reviews"}</span>
-        </div>
+        <h2 className={styles.courseReviewsHeading}>Course&rsquo;s Reviews</h2>
         {reviews.length ? (
           <ol aria-label={`Reviews for ${course.code}`} className={styles.courseReviewList}>
             {reviews.map((review) => (
