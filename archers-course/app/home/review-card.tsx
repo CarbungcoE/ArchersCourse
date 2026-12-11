@@ -114,6 +114,7 @@ export function ReviewCard({ review, voted, onVote, voteCount = review.upvotes, 
       <div className={styles.reviewMeta}>
         <span className={styles.courseType}><HomeIcon name="book" />{review.courseType}</span>
         <span className={styles.difficulty}><HomeIcon name="difficulty" />Difficulty Level <strong>{review.difficulty}/10</strong></span>
+        {review.workload != null && <span className={styles.difficulty}><HomeIcon name="workload" />Workload Level <strong>{review.workload}/10</strong></span>}
       </div>
 
       <p className={styles.reviewBody}>{review.body}</p>

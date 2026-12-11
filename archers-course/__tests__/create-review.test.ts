@@ -3,7 +3,7 @@ import { createReview, validateNewReview } from "../data/create-review.client";
 
 const { createClient, from, getUser } = vi.hoisted(() => ({ createClient: vi.fn(), from: vi.fn(), getUser: vi.fn() }));
 vi.mock("@/utils/supabase/client", () => ({ createClient }));
-const input = { courseId: "11", collegeId: "1", title: " Helpful labs ", body: " Practice SQL early. ", difficulty: "7", tags: "#SQL, Hands-on, #SQL, ,Hands-on" };
+const input = { courseId: "11", collegeId: "1", title: " Helpful labs ", body: " Practice SQL early. ", difficulty: "7", workload: "8", tags: "#SQL, Hands-on, #SQL, ,Hands-on" };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -22,15 +22,15 @@ function mockDatabase(result: { data: { id: number } | null; error: { code: stri
 
 describe("real review submission", () => {
   it("normalizes text and optional comma-separated tags", () => {
-    expect(validateNewReview(input)).toEqual({ courseId: 11, collegeId: 1, title: "Helpful labs", body: "Practice SQL early.", difficulty: 7, tags: ["#SQL", "#Hands-on"] });
+    expect(validateNewReview(input)).toEqual({ courseId: 11, collegeId: 1, title: "Helpful labs", body: "Practice SQL early.", difficulty: 7, workload: 8, tags: ["#SQL", "#Hands-on"] });
     expect(validateNewReview({ ...input, tags: "" }).tags).toEqual([]);
   });
   it("accepts the full 2,048-character limit including unicode", () => {
     expect(validateNewReview({ ...input, body: "a".repeat(2048) }).body).toHaveLength(2048);
     expect([...validateNewReview({ ...input, body: "😀".repeat(2048) }).body]).toHaveLength(2048);
   });
-  it("rejects invalid selections, blank or overlong text, and invalid difficulty", () => {
-    for (const patch of [{ courseId: "0" }, { collegeId: "no" }, { title: " " }, { title: "a".repeat(121) }, { body: " " }, { body: "a".repeat(2049) }, { difficulty: "0" }, { difficulty: "11" }, { difficulty: "1.5" }]) {
+  it("rejects invalid selections, blank or overlong text, and invalid difficulty or workload", () => {
+    for (const patch of [{ courseId: "0" }, { collegeId: "no" }, { title: " " }, { title: "a".repeat(121) }, { body: " " }, { body: "a".repeat(2049) }, { difficulty: "0" }, { difficulty: "11" }, { difficulty: "1.5" }, { workload: "" }, { workload: "0" }, { workload: "11" }, { workload: "2.5" }]) {
       expect(() => validateNewReview({ ...input, ...patch })).toThrow();
     }
   });
@@ -40,7 +40,7 @@ describe("real review submission", () => {
     expect(getUser).toHaveBeenCalledOnce();
     expect(eq).toHaveBeenCalledWith("id", 11);
     expect(eq).toHaveBeenCalledWith("college_id", 1);
-    expect(insert).toHaveBeenCalledWith({ user_id: "verified-user", course_id: 11, review_title: "Helpful labs", review_body: "Practice SQL early.", review_difficulty: 7, review_tags: ["#SQL", "#Hands-on"] });
+    expect(insert).toHaveBeenCalledWith({ user_id: "verified-user", course_id: 11, review_title: "Helpful labs", review_body: "Practice SQL early.", review_difficulty: 7, review_workload: 8, review_tags: ["#SQL", "#Hands-on"] });
   });
   it("does not write when the user is signed out", async () => {
     getUser.mockResolvedValue({ data: { user: null }, error: null });

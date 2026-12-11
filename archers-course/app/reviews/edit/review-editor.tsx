@@ -31,7 +31,7 @@ function EditForm({ loaded, userId }: { loaded: LoadedReview; userId: string }) 
     try {
       await saveReviewEdits(review.id, userId, {
         title: String(fields.get("title") ?? ""), body,
-        tags: String(fields.get("tags") ?? ""), difficulty: String(fields.get("difficulty") ?? ""),
+        tags: String(fields.get("tags") ?? ""), difficulty: String(fields.get("difficulty") ?? ""), workload: String(fields.get("workload") ?? ""),
       });
       window.location.replace(basePath + detail);
     } catch (cause) {
@@ -62,6 +62,7 @@ function EditForm({ loaded, userId }: { loaded: LoadedReview; userId: string }) 
           <input name="tags" defaultValue={review.tags.join(", ")} readOnly={saving} />
         </label>
         <DifficultySelect initialValue={review.difficulty} disabled={saving} />
+        <DifficultySelect initialValue={review.workload ?? 1} disabled={saving} label="Workload Rating" name="workload" />
       </div>
       {error && <p role="alert" className={styles.formNotice}>{error}</p>}
       <div className={`${styles.formActions} ${styles.editActions}`}>

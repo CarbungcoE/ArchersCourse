@@ -50,7 +50,7 @@ export default function NewReviewForm() {
       await createReview({
         courseId: selection.courseId, collegeId: selection.collegeId,
         title: String(fields.get("title") ?? ""), body: String(fields.get("review") ?? ""),
-        difficulty: String(fields.get("difficulty") ?? ""), tags: String(fields.get("tags") ?? ""),
+        difficulty: String(fields.get("difficulty") ?? ""), workload: String(fields.get("workload") ?? ""), tags: String(fields.get("tags") ?? ""),
       });
       // Home reloads its feed from Supabase, including in static Pages builds.
       router.push("/home/");
@@ -111,6 +111,7 @@ export default function NewReviewForm() {
             </select>
           </label>
           <DifficultySelect disabled={saving} />
+          <DifficultySelect disabled={saving} label="Workload Rating" name="workload" />
         </div>
 
         <label className={`${styles.field} ${styles.fullField}`}>

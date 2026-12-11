@@ -19,6 +19,7 @@ describe("review catalog mapping", () => {
       review_date: "2026-01-01",
       review_tags: ["#Prof-dependent"],
       review_difficulty: 9,
+      review_workload: 8,
       review_upvotes: 1,
       is_demo: true,
     };
@@ -35,6 +36,7 @@ describe("review catalog mapping", () => {
       title: "Practice before the projects",
       courseType: "Computer Science - General",
       difficulty: 9,
+      workload: 8,
       body: "The mock review body.",
       upvotes: 1,
       tags: ["#Prof-dependent"],
