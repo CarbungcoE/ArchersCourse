@@ -106,65 +106,65 @@ export default function CourseRequestReview() {
   }
 
   return (
-    <section className={styles.section} aria-labelledby="course-requests-heading">
-      <h2 id="course-requests-heading" className={styles.sectionTitle}>Course Requests</h2>
-      <p className={styles.intro}>Approve a request to add the course to the catalog, or deny it.</p>
+    <details className={styles.disclosure}>
+      <summary className={styles.sectionTitle}>Course Requests</summary>
+        <p className={styles.intro}>Approve a request to add the course to the catalog, or deny it.</p>
 
-      {notice && (
-        <p role={notice.isError ? "alert" : "status"} className={notice.isError ? styles.error : styles.notice}>
-          {notice.text}
-        </p>
-      )}
+        {notice && (
+          <p role={notice.isError ? "alert" : "status"} className={notice.isError ? styles.error : styles.notice}>
+            {notice.text}
+          </p>
+        )}
 
-      {load.status === "loading" && <p role="status" className={styles.notice}>Loading course requests…</p>}
-      {load.status === "error" && <p role="alert" className={styles.error}>{load.message}</p>}
-      {load.status === "ready" && (load.requests.length ? (
-        <ul className={styles.accountList} aria-label="Pending course requests">
-          {load.requests.map((request) => (
-            <li key={request.id} className={styles.accountCard}>
-              <span className={styles.accountDetails}>
-                <span className={styles.accountName}>{request.code} · {request.name}</span>
-                <span className={styles.accountEmail}>{request.college} · Requested by {request.requestedBy} on {request.requestedOn}</span>
-                {request.info && <span className={styles.requestInfo}>{request.info}</span>}
-                {request.proofUrl
-                  ? <a className={styles.proofLink} href={request.proofUrl} target="_blank" rel="noopener noreferrer">View proof</a>
-                  : <span className={styles.actionNote}>Proof link is not a web address</span>}
-              </span>
-              <span className={styles.requestActions}>
-              <fieldset className={styles.prerequisiteOptions} disabled={pendingId !== null}>
-                <legend>Prerequisites (optional)</legend>
-                {load.prerequisiteOptions.length ? load.prerequisiteOptions.map((course) => (
-                  <label key={course.id} className={styles.prerequisiteOption}>
-                    <input type="checkbox" checked={(selectedPrerequisites[request.id] ?? []).includes(course.id)}
-                      onChange={(event) => setSelectedPrerequisites((current) => {
-                        const selected = current[request.id] ?? [];
-                        const next = event.target.checked
-                          ? [...selected, course.id]
-                          : selected.filter((id) => id !== course.id);
-                        return { ...current, [request.id]: next };
-                      })} />
-                    <span>{course.course_code} · {course.course_name}</span>
-                  </label>
-                )) : <span className={styles.actionNote}>No existing courses are available to link.</span>}
-              </fieldset>
-              <span className={styles.actions}>
-                <button type="button" disabled={pendingId !== null} className={styles.removeButton}
-                  aria-label={`Deny ${request.code}`} onClick={() => void review(request, false, [])}>
-                  {pendingId === request.id ? "Saving…" : "Deny"}
-                </button>
-                <button type="button" disabled={pendingId !== null} className={styles.makeButton}
-                  aria-label={`Approve ${request.code}`}
-                  onClick={() => void review(request, true, selectedPrerequisites[request.id] ?? [])}>
-                  {pendingId === request.id ? "Saving…" : "Approve"}
-                </button>
-              </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={styles.notice}>No pending course requests.</p>
-      ))}
-    </section>
+        {load.status === "loading" && <p role="status" className={styles.notice}>Loading course requests…</p>}
+        {load.status === "error" && <p role="alert" className={styles.error}>{load.message}</p>}
+        {load.status === "ready" && (load.requests.length ? (
+          <ul className={styles.accountList} aria-label="Pending course requests">
+            {load.requests.map((request) => (
+              <li key={request.id} className={styles.accountCard}>
+                <span className={styles.accountDetails}>
+                  <span className={styles.accountName}>{request.code} · {request.name}</span>
+                  <span className={styles.accountEmail}>{request.college} · Requested by {request.requestedBy} on {request.requestedOn}</span>
+                  {request.info && <span className={styles.requestInfo}>{request.info}</span>}
+                  {request.proofUrl
+                    ? <a className={styles.proofLink} href={request.proofUrl} target="_blank" rel="noopener noreferrer">View proof</a>
+                    : <span className={styles.actionNote}>Proof link is not a web address</span>}
+                </span>
+                <span className={styles.requestActions}>
+                <fieldset className={styles.prerequisiteOptions} disabled={pendingId !== null}>
+                  <legend>Prerequisites (optional)</legend>
+                  {load.prerequisiteOptions.length ? load.prerequisiteOptions.map((course) => (
+                    <label key={course.id} className={styles.prerequisiteOption}>
+                      <input type="checkbox" checked={(selectedPrerequisites[request.id] ?? []).includes(course.id)}
+                        onChange={(event) => setSelectedPrerequisites((current) => {
+                          const selected = current[request.id] ?? [];
+                          const next = event.target.checked
+                            ? [...selected, course.id]
+                            : selected.filter((id) => id !== course.id);
+                          return { ...current, [request.id]: next };
+                        })} />
+                      <span>{course.course_code} · {course.course_name}</span>
+                    </label>
+                  )) : <span className={styles.actionNote}>No existing courses are available to link.</span>}
+                </fieldset>
+                <span className={styles.actions}>
+                  <button type="button" disabled={pendingId !== null} className={styles.removeButton}
+                    aria-label={`Deny ${request.code}`} onClick={() => void review(request, false, [])}>
+                    {pendingId === request.id ? "Saving…" : "Deny"}
+                  </button>
+                  <button type="button" disabled={pendingId !== null} className={styles.makeButton}
+                    aria-label={`Approve ${request.code}`}
+                    onClick={() => void review(request, true, selectedPrerequisites[request.id] ?? [])}>
+                    {pendingId === request.id ? "Saving…" : "Approve"}
+                  </button>
+                </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.notice}>No pending course requests.</p>
+        ))}
+    </details>
   );
 }

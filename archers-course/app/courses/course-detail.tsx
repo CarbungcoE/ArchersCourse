@@ -3,6 +3,7 @@ import { DemoBadge } from "@/app/components/demo-badge";
 import { ReviewVotes, VotableReviewCard } from "@/app/home/review-votes";
 import type { Review } from "@/data/mock-reviews";
 import styles from "@/app/courses/courses.module.css";
+import type { OriginalCourse } from "@/data/course-links";
 import type { Course } from "@/data/mock-courses";
 import { courseHref } from "@/utils/detail-links";
 
@@ -46,11 +47,12 @@ function RatingStat({ label, value }: { label: string; value: number | null }) {
   );
 }
 
-export default function CourseDetail({ course, reviews, prerequisites, requiredFor }: {
+export default function CourseDetail({ course, reviews, prerequisites, requiredFor, originalCourses }: {
   course: Course;
   reviews: readonly Review[];
   prerequisites: readonly RelatedCourse[];
   requiredFor: readonly RelatedCourse[];
+  originalCourses: readonly OriginalCourse[];
 }) {
   return (
       <ReviewVotes reviews={reviews}>
@@ -81,6 +83,16 @@ export default function CourseDetail({ course, reviews, prerequisites, requiredF
             <div className={styles.courseRelationships}>
               <CourseLinks title="Pre-requisite to" courses={requiredFor} emptyText="This course is not linked as a prerequisite." />
               <CourseLinks title="Prerequisites" courses={prerequisites} emptyText="No prerequisites linked." />
+              {originalCourses.length > 0 && (
+                <section className={styles.courseLinkGroup} aria-labelledby="original-courses-heading">
+                  <h2 id="original-courses-heading">Original Courses</h2>
+                  <ul className={styles.originalCourses}>
+                    {originalCourses.map(({ id, code, name }) => (
+                      <li key={id}>{code}{name !== code && <> &middot; {name}</>}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </div>
           </div>
         </article>

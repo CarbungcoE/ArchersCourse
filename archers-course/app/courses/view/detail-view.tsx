@@ -26,7 +26,7 @@ function DetailLoader({ id }: { id: string }) {
   if (error) return <div role="alert"><p>{error}</p><button type="button" onClick={() => { setError(null); setLoading(true); setAttempt((value) => value + 1); }}>Try again</button></div>;
   if (!result) return <div><p role="status">Course not found.</p><Link href="/courses">Back to courses</Link></div>;
   return <CourseDetail course={result.course} reviews={result.reviews}
-    prerequisites={result.prerequisites} requiredFor={result.requiredFor} />;
+    prerequisites={result.prerequisites} requiredFor={result.requiredFor} originalCourses={result.originalCourses} />;
 }
 
 export default function DetailView() {

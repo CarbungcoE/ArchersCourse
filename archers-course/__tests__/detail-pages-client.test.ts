@@ -14,6 +14,12 @@ function detailQuery(result: unknown) {
   return { select: vi.fn().mockReturnValue({ eq }), eq };
 }
 
+const originalCoursesQuery = {
+  select: () => ({ eq: () => ({ order: () => ({ order: () => ({
+    range: async () => ({ data: [], error: null }),
+  }) }) }) }),
+};
+
 describe("browser detail data", () => {
   it("lists live course IDs and counts, including courses with no reviews", async () => {
     const rows = [ { ...course, id: 18, course_code: "CCICOMP", course_rev_tot: 0 },
@@ -48,10 +54,11 @@ describe("browser detail data", () => {
   });
   it("resolves course codes and queries reviews using the database course ID", async () => {
     const query = detailQuery({ data: course, error: null });
-    const eq = vi.fn().mockReturnValue({ order: () => ({ order: async () => ({ data: [review], error: null }) }) });
+    const eq = vi.fn().mockReturnValue({ order: () => ({ order: () => ({ range: async () => ({ data: [review], error: null }) }) }) });
     const links = { select: () => ({ or: async () => ({ data: [], error: null }) }) };
     from.mockImplementation((table) => table === "course_catalog" ? query
-      : table === "review_catalog" ? { select: () => ({ eq }) } : links);
+      : table === "review_catalog" ? { select: () => ({ eq }) }
+        : table === "original_merged_courses" ? originalCoursesQuery : links);
     const result = await loadCourseDetail("CCINFOM");
     expect(query.eq).toHaveBeenCalledWith("course_code", "CCINFOM");
     expect(eq).toHaveBeenCalledWith("course_id", 11);
@@ -63,7 +70,7 @@ describe("browser detail data", () => {
   it("loads both prerequisite directions and their linked courses", async () => {
     const baseCourseQuery = detailQuery({ data: course, error: null });
     const reviewQuery = {
-      select: () => ({ eq: () => ({ order: () => ({ order: async () => ({ data: [review], error: null }) }) }) }),
+      select: () => ({ eq: () => ({ order: () => ({ order: () => ({ range: async () => ({ data: [review], error: null }) }) }) }) }),
     };
     const relationQuery = {
       select: () => ({
@@ -85,7 +92,7 @@ describe("browser detail data", () => {
       }),
     };
     from.mockReturnValueOnce(baseCourseQuery).mockReturnValueOnce(reviewQuery)
-      .mockReturnValueOnce(relationQuery).mockReturnValueOnce(relatedCoursesQuery);
+      .mockReturnValueOnce(relationQuery).mockReturnValueOnce(originalCoursesQuery).mockReturnValueOnce(relatedCoursesQuery);
 
     const result = await loadCourseDetail("CCINFOM");
     expect(result?.prerequisites.map(({ id, code }) => ({ id, code }))).toEqual([{ id: "18", code: "CCICOMP" }]);
@@ -100,8 +107,9 @@ describe("browser detail data", () => {
   it("reports course review query failures rather than showing an empty list", async () => {
     from.mockImplementation((table) => table === "course_catalog" ? detailQuery({ data: course, error: null })
       : table === "review_catalog"
-        ? { select: () => ({ eq: () => ({ order: () => ({ order: async () => ({ data: null, error: { message: "Offline" } }) }) }) }) }
-        : { select: () => ({ or: async () => ({ data: [], error: null }) }) });
+        ? { select: () => ({ eq: () => ({ order: () => ({ order: () => ({ range: async () => ({ data: null, error: { message: "Offline" } }) }) }) }) }) }
+        : table === "original_merged_courses" ? originalCoursesQuery
+          : { select: () => ({ or: async () => ({ data: [], error: null }) }) });
     await expect(loadCourseDetail("11")).rejects.toThrow("Unable to load course reviews");
   });
 });
