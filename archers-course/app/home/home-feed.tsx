@@ -68,7 +68,7 @@ export default function HomeFeed({
               <HomeIcon name="menu" />
             </button>
             <Image src={`${basePath}/login/brand-book.svg`} width={50} height={50} alt="" />
-            <span>ArchersCourse</span>
+            <span>ArchersCourse Premium</span>
           </div>
           <div className={styles.search} role="search">
             <HomeIcon name="search" />
