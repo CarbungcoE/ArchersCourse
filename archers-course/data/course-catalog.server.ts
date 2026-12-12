@@ -49,7 +49,7 @@ export async function getCourseByIdentifier(identifier: string): Promise<Course 
 
 export async function getCourseLinks(courseId: string): Promise<CourseLinks> {
   if (isPagesBuild || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    return { prerequisites: [], requiredFor: [] };
+    return { prerequisites: [], requiredFor: [], originalCourses: [] };
   }
   return loadCourseLinks(await createClient(), courseId);
 }

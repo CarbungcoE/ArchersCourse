@@ -55,6 +55,8 @@ function mockCatalog() {
     body: [],
   }).as("getCoursePrerequisites");
 
+  cy.intercept("GET", "**/rest/v1/original_merged_courses*", { statusCode: 200, body: [] });
+
   cy.intercept("GET","**/rest/v1/review_catalog*",(req) => {
       const id = req.query.id;
       const courseId = req.query.course_id;

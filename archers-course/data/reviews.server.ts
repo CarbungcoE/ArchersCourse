@@ -1,6 +1,7 @@
 import { mockReviews, type Review } from "@/data/mock-reviews";
 import { createClient } from "@/utils/supabase/server";
 import { isPagesBuild } from "@/utils/deployment";
+import { fetchReviewsForCourse } from "./course-reviews";
 import { mapReviewCatalogRow, reviewColumns } from "./review-catalog";
 
 export async function getReviewCatalog(): Promise<readonly Review[]> {
@@ -32,19 +33,7 @@ export async function getReviewsForCourse(courseId: string): Promise<readonly Re
     throw new Error(`Cannot load reviews for invalid course id ${courseId}.`);
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("review_catalog")
-    .select(reviewColumns)
-    .eq("course_id", numericCourseId)
-    .order("review_date", { ascending: false })
-    .order("id", { ascending: false });
-
-  if (error) {
-    throw new Error(`Failed to load reviews for course ${courseId}: ${error.message}`);
-  }
-
-  return data.map(mapReviewCatalogRow);
+  return fetchReviewsForCourse(await createClient(), numericCourseId);
 }
 
 export async function getReviewByIdentifier(identifier: string): Promise<Review | null> {

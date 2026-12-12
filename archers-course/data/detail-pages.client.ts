@@ -1,6 +1,7 @@
 import { createClient } from "@/utils/supabase/client";
 import { mapReviewCatalogRow, reviewColumns } from "./review-catalog";
 import { mapCourseCatalogRow } from "./course-catalog";
+import { fetchReviewsForCourse } from "./course-reviews";
 import { loadCourseLinks } from "./course-links";
 
 const courseColumns = "id, course_name, course_code, college_name, course_desc, course_rev_tot, is_demo";
@@ -29,14 +30,12 @@ export async function loadCourseDetail(id: string) {
   const course = mapCourseCatalogRow(data);
   const courseId = Number(course.id);
   const [reviews, courseLinks] = await Promise.all([
-    supabase.from("review_catalog").select(reviewColumns).eq("course_id", courseId)
-      .order("review_date", { ascending: false }).order("id", { ascending: false }),
+    fetchReviewsForCourse(supabase, courseId),
     loadCourseLinks(supabase, course.id),
   ]);
-  if (reviews.error || !reviews.data) throw new Error("Unable to load course reviews. Please try again.");
   return {
     course,
-    reviews: reviews.data.map(mapReviewCatalogRow),
+    reviews,
     ...courseLinks,
   };
 }

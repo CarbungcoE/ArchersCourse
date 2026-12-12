@@ -64,6 +64,7 @@ export type Database = {
           course_avg_difficulty: number;
           course_rev_tot: number;
           is_demo: boolean;
+          is_archived: boolean;
           created_at: string;
         };
         Insert: {
@@ -76,6 +77,7 @@ export type Database = {
           course_avg_difficulty?: number;
           course_rev_tot?: number;
           is_demo?: boolean;
+          is_archived?: boolean;
           created_at?: string;
         };
         Update: {
@@ -88,6 +90,7 @@ export type Database = {
           course_avg_difficulty?: number;
           course_rev_tot?: number;
           is_demo?: boolean;
+          is_archived?: boolean;
           created_at?: string;
         };
         Relationships: [
@@ -160,6 +163,7 @@ export type Database = {
           id: number;
           user_id: string;
           course_id: number;
+          original_course_id: number | null;
           review_title: string;
           review_body: string;
           review_date: string;
@@ -172,6 +176,7 @@ export type Database = {
           id?: number;
           user_id: string;
           course_id: number;
+          original_course_id?: number | null;
           review_title: string;
           review_body: string;
           review_date?: string;
@@ -184,6 +189,7 @@ export type Database = {
           id?: number;
           user_id?: string;
           course_id?: number;
+          original_course_id?: number | null;
           review_title?: string;
           review_body?: string;
           review_date?: string;
@@ -205,6 +211,37 @@ export type Database = {
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "user_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      original_merged_courses: {
+        Row: {
+          original_course_id: number;
+          merged_course_id: number;
+          original_course_name: string;
+          original_course_code: string;
+        };
+        Insert: {
+          original_course_id: number;
+          merged_course_id: number;
+          original_course_name: string;
+          original_course_code: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["original_merged_courses"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "original_merged_courses_original_course_id_fkey";
+            columns: ["original_course_id"];
+            isOneToOne: true;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "original_merged_courses_merged_course_id_fkey";
+            columns: ["merged_course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
             referencedColumns: ["id"];
           },
         ];
@@ -290,6 +327,15 @@ export type Database = {
       };
     };
     Functions: {
+      merge_courses: {
+        Args: {
+          source_course_ids: number[];
+          merged_name: string;
+          merged_code: string;
+          merged_description: string;
+        };
+        Returns: number;
+      };
       get_review_vote_states: {
         Args: { p_review_ids: number[] };
         Returns: { review_id: number; upvotes: number; voted: boolean; can_vote: boolean }[];
